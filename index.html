@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lanas äventyr</title>
-<meta name="claude:search" content="Ett 2D-plattformsspel på svenska för barn. Flickan Lana springer, hoppar och löser problem på en gård tillsammans med en labradoodlevalp och en gammal border collie. Tjugo stora banor, fem guldbanor i 3D, över trettio minispel, en koja att bygga och en banbyggare. Tecknad och färgglad, styrs med pekknappar eller tangentbord. Plattformsspel, pusselspel.">
+<meta name="claude:search" content="Ett 2D-plattformsspel på svenska för barn. Flickan Lana springer, hoppar och löser problem på en gård tillsammans med en labradoodlevalp och en gammal border collie. Fyrtio stora banor, fem guldbanor i 3D, över trettio minispel, en koja att bygga och en banbyggare. Tecknad och färgglad, styrs med pekknappar eller tangentbord. Plattformsspel, pusselspel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,7 +43,7 @@ button,input{font:inherit;color:inherit}button{border:0;cursor:pointer}
 #lr svg{width:48px;height:48px;pointer-events:none}
 #rt{right:14px}#rt button{touch-action:none;background:#fffaf0e6;border-radius:50%;padding:0;box-shadow:0 6px 0 #0003;display:grid;place-items:center;font-weight:800}
 #rt .dog{width:84px;height:84px}#rt .dog canvas{width:66px;height:66px;pointer-events:none}.pshw{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.dp{display:grid;grid-template-areas:'. U .' 'L . R' '. D .';gap:4px}
-.lk{display:flex;gap:12px;margin:10px 0}.lk>div{flex:1;border-radius:20px;color:#fff;font-weight:800;display:grid;justify-items:center;padding:8px 6px 10px}.lk b{font-size:44px;line-height:1.05}.lf{display:flex;justify-content:center}.lf canvas{width:64px;height:64px;margin:0 -4px}.fly{animation:fly 4s ease-in-out infinite alternate}@keyframes fly{from{transform:translateY(12px) rotate(-1.5deg)}to{transform:translateY(-14px) rotate(1.5deg)}}#vb{display:flex;align-items:center;gap:8px;min-height:60px}#vb svg{width:26px;height:26px}
+.lk{display:flex;gap:12px;margin:10px 0}.lk>div{flex:1;border-radius:20px;color:#fff;font-weight:800;display:grid;justify-items:center;padding:8px 6px 10px}.lk b{font-size:44px;line-height:1.05}.lf{display:flex;justify-content:center}.lf canvas{width:64px;height:64px;margin:0 -4px}.fly{animation:fly 4s ease-in-out infinite alternate}@keyframes fly{from{transform:translateY(12px) rotate(-1.5deg)}to{transform:translateY(-14px) rotate(1.5deg)}}#vb,#vt{display:flex;align-items:center;gap:8px;min-height:60px}#vb svg,#vt svg{width:26px;height:26px}
 #rt .sit{background:#7ed05f;box-shadow:0 0 0 5px #fffaf0,0 5px 0 5px #0003}#rt .can{background:var(--sun);animation:pu .8s infinite alternate}
 #jp{width:114px;height:114px;background:var(--coral)!important;color:#fff;font-size:25px}#rt .on{transform:translateY(4px)}
 @keyframes pu{to{transform:scale(1.1)}}
@@ -118,10 +118,10 @@ const chest=`<ellipse cx="50" cy="97" rx="44" ry="4" fill="#0002"/><path d="M8 4
  Bankommandon (l.o, delas med ;):
  pit x längd · gap x längd [h] (trasig bro) · blk x bredd topp [från] · box x h bredd höjd (fyll) · room x h bredd höjd (gräv ut)
  plat x bredd h · bar x bredd h · lad x h höjd (stege) · hal x h bredd höjd (höbalar som fyrhjulingen krossar) · pol x h (stolpe som stoppar fyrhjulingen)
- water x h bredd · wall x h höjd · door/lock/dig x [h] [tak] · gate x h id [tak] · bro x bredd h id (vindbrygga som fälls ner) · red/blu x bredd h · rwall/bwall x [h] [tak]
+ water x h bredd · sim x h bredd djup (vatten som Lana kan simma i, h är ytan) · wall x h höjd · door/lock/dig x [h] [tak] · gate x h id [tak] · bro x bredd h id (vindbrygga som fälls ner) · red/blu x bredd h · rwall/bwall x [h] [tak]
  put tecken x h [n] [räckvidd] · stars x h antal · port x h x2 h2 typ (g grotta, d dörr, b brunn)
  tecken: B låda k nyckel S får h hötapp P platta g gås T studsmatta i skylt F mål M stock V hiss X knapp U fläkt
-         c kyckling q uppdragssak A fyrhjuling z spak för Hera [id] j rep för Ikaros [id] y tassplatta [id] R ramp (räckvidd -1 = åt vänster) w geting */
+         c kyckling q uppdragssak A fyrhjuling z spak för Hera [id] j rep för Ikaros [id] y tassplatta [id] e spöke (räckvidd) R ramp (räckvidd -1 = åt vänster) w geting */
 const T=48,LW=28,LH=62;
 const build=l=>{
  if(l.g){const g=l.g.map(r=>[...r]),E=[];for(let x=0;x<g[0].length;x++)for(let y=0;y<g.length;y++){const c=g[y][x];if('oBkShPgTiFLMVXUcAR'.includes(c)){g[y][x]=y>=9?'~':'.';E.push({k:c,x,y})}}return{g,E,H:11,GR:9,ports:[]}}
@@ -132,7 +132,7 @@ const build=l=>{
   if(k=='pit')fill(a,-1,b,2,'~');else if(k=='gap'){const h=c||0;fill(a,h,b,1,'_');if(!h)fill(a,-1,b,1,'~');gp.push([a,Y(h)])}
   else if(k=='blk')fill(a,d||1,b,c-(d||1)+1,'#');else if(k=='box')fill(a,b,c,d,'#');else if(k=='room')fill(a,b,c,d,'.');
   else if(k=='plat')fill(a,c,b,1,'=');else if(k=='bar')fill(a,c,b,1,'#');else if(k=='lad')fill(a,b,1,c,'l');else if(k=='hal')fill(a,b,c,d,'%');else if(k=='pol')fill(a,b,1,3,'I');
-  else if(k=='water')fill(a,b,c,1,'~');else if(k=='wall')fill(a,b,1,c,'W');
+  else if(k=='water')fill(a,b,c,1,'~');else if(k=='sim')fill(a,b-d+1,c,d,'s');else if(k=='wall')fill(a,b,1,c,'W');
   else if(k=='bro'){for(let i=0;i<b;i++){set(a+i,c,'v');gm[Y(c)*1000+a+i]=d}}
   else if(k=='red'||k=='blu')fill(a,c,b,1,k=='red'?'1':'2');else if(k=='rwall'||k=='bwall')passage(k=='rwall'?'1':'2',b||1,c||8);
   else if(k=='door')passage('D',b||1,c||8);else if(k=='dig')passage('m',b||1,c||8);
@@ -163,9 +163,11 @@ function step(w,I){const L=w.L,dt=1/60;w.t++;if(w.done)return;
  w.E.forEach((e,i)=>{if(e.k!='M'&&e.k!='V')return;const q=Math.sin(w.t*.02)*(e.n%2?-1:1),X=e.k=='M'?e.x0+q*(e.a?e.a*T:108):e.x0,Y=e.k=='V'?e.y0-q*(e.a?e.a*T:90):e.y0,a=X-e.x,b=Y-e.y;e.x=X;e.y=Y;if(L.on===i&&L.gr){if(!boxHit(w,L.x+a,L.y-1,hw,hh-2))L.x+=a;L.y+=b}});
  if(L.st>0)L.st-=dt;if(L.inv>0)L.inv-=dt;const dir=L.st>0?0:(I.r?1:0)-(I.l?1:0);if(dir)L.f=dir;
  if(L.st<=0)L.vx+=((dir*(R?430:225))-L.vx)*(R?L.gr?dir?.055:.09:.03:L.gr?.22:.13);if(Math.abs(L.vx)<3)L.vx=0;
+ /* simma: håll in hopp för att simma uppåt, släpp för att sjunka */
+ const lx0=Math.floor(L.x/T),SI=!R&&cell(w,lx0,Math.floor((L.y-30)/T))=='s';if(SI&&!L.sim&&L.vy>200)say(w,'plums',L.x,L.y);L.sim=SI?1:0;
  L.coy=L.gr?.1:L.coy-dt;L.buf=I.jp?.13:L.buf-dt;
  if(L.buf>0&&L.coy>0&&L.st<=0){L.vy=R?-560:-630;L.gr=0;L.coy=L.buf=0;L.hop=1;say(w,'jump')}
- if(!I.j&&L.hop&&L.vy<-260)L.vy=-260;if(L.vy>=0)L.hop=0;L.vy=Math.min(L.vy+1500*dt,760);
+ if(!I.j&&L.hop&&L.vy<-260)L.vy=-260;if(L.vy>=0)L.hop=0;if(SI){L.hop=0;L.buf=0;L.vy=Math.max(-190,Math.min(115,L.vy*.95+(I.j?-900:300)*dt));L.vx=Math.max(-165,Math.min(165,L.vx));if(I.j)L.gr=0}else if(!R&&I.j&&L.vy<=0&&cell(w,lx0,Math.floor((L.y-3)/T))=='s'&&!L.gr)L.vy=-430;else L.vy=Math.min(L.vy+1500*dt,760);
  /* stege: håll in hopp för att klättra */
  L.cl=0;if(!R){const lx=Math.floor(L.x/T);if(cell(w,lx,Math.floor((L.y-3)/T))=='l'||cell(w,lx,Math.floor((L.y-40)/T))=='l'&&!L.gr){L.cl=1;if(I.j){L.vy=-215;L.gr=0;L.hop=0;L.buf=0;L.ph+=.05;if(!dir)L.x+=Math.max(-2,Math.min(2,(lx*T+24-L.x)))}else if(L.vy>95)L.vy=95}}
  let nx=L.x+L.vx*dt;L.push=0;
@@ -198,6 +200,8 @@ function step(w,I){const L=w.L,dt=1/60;w.t++;if(w.done)return;
    if(L.vy>60&&Math.abs(dx)<20+hw&&L.y>e.y-46&&L.y<e.y-14){L.y=e.y-44;L.vy=-850;L.hop=0;L.gr=0;e.sq=12;say(w,'boing')}}
   else if(e.k=='g'){if(e.fly){e.fly++;e.x+=e.d*3.4;e.y-=2.6;if(e.fly>200)e.got=1;continue}e.x+=e.d*.9;const a=Math.floor((e.x+e.d*20)/T),b=Math.floor((e.y+2)/T);if(Math.abs(e.x-e.x0)>96&&Math.sign(e.x-e.x0)==e.d||solid(w,a,b-1)||!'#='.includes(cell(w,a,b)))e.d*=-1;
    if(Math.abs(dx)<16+hw&&L.y>e.y-40&&L.y-hh<e.y){if(R){e.fly=1;e.d=Math.sign(L.vx)||L.f;say(w,'honk')}else if(L.inv<=0){if(L.vy>80&&L.y<e.y-14){L.vy=-480;say(w,'honk')}else{L.vx=(Math.sign(dx)||-1)*290;L.vy=-300;L.gr=0;L.st=.35;L.inv=1.3;say(w,'honk');say(w,'say','Aj! Be {collie} valla bort gåsen, eller hoppa över.')}}}}
+  else if(e.k=='e'){if(e.fly){e.fly++;e.x+=e.d*2.5;e.y-=3;if(e.fly>120)e.got=1;continue}const ad=Math.abs(dx),ser=L.f*dx<0,nr=ad<7*T&&Math.abs(L.y-e.y)<3.5*T;e.still=nr&&ser?1:0;if(ad>6)e.d=Math.sign(dx);const n=e.x+(nr?ser||ad<30?0:Math.sign(dx)*1.05:Math.sign(e.x0-e.x)*Math.min(.8,Math.abs(e.x0-e.x)));if(Math.abs(n-e.x0)<=(e.a||4)*T)e.x=n;
+   if(ad<14+hw&&L.y>e.y-52&&L.y-hh<e.y-6){if(R){e.fly=1;e.d=Math.sign(L.vx)||L.f;say(w,'bu')}else if(L.inv<=0){L.vx=(Math.sign(dx)||-1)*270;L.vy=-280;L.gr=0;L.st=.3;L.inv=1.6;say(w,'bu');say(w,'say','Bu! Spöket ville bara leka. Lys på det med ficklampan så blundar det.')}}}
   else if(e.k=='w'){const q=w.t*.03+e.x0;e.x=e.x0+Math.sin(q)*(e.a||1.6)*T;e.y=e.y0-10+Math.sin(q*2.3)*12;e.d=Math.cos(q)>0?1:-1;if(Math.abs(dx)<14+hw&&L.y>e.y-34&&L.y-hh<e.y-4){if(R||L.vy>60&&L.y<e.y-8){e.got=1;if(!R)L.vy=-520;say(w,'pop',e.x,e.y-16)}else if(L.inv<=0){L.vx=(Math.sign(dx)||-1)*260;L.vy=-260;L.gr=0;L.st=.3;L.inv=1.3;say(w,'honk');say(w,'say','Surr! Hoppa på getingen eller smit förbi.')}}}
   else if(e.k=='X'){const a=Math.abs(dx)<27&&L.y>e.y-26&&L.y<e.y+4;if(a&&!e.in){w.sw^=1;if(boxHit(w,L.x,L.y-1,hw,hh-2))w.sw^=1;else say(w,'switch')}e.in=a}
   else if(e.k=='U'){if(Math.abs(dx)<34&&L.y<=e.y+1&&L.y>e.y-(e.a||5.7)*T){L.vy=Math.max(L.vy-2900*dt,-340);L.hop=0;if(L.gr){L.gr=0;L.y-=1}}}
@@ -938,6 +942,1014 @@ const LV=[
  put F 579 1`,
  tips:["Krysset på kartan! Sex guldnycklar behövs till skattkistan. Nu gäller allt du har lärt dig."],
  lk:[{t:'scale',l:24,w:[11,9,8,7,6,3]},{t:'lamps',w:4,h:4,p:[0,1,6,9,12,14,15]},{t:'cans',c:[10,7,3],s:[10,0,0],g:5},{t:'push',m:['########','#......#','#.bb.L.#','#.#x#b.#','#..x.x.#','########']},{t:'pipe',w:6,h:5,p:'00 10 20 30 31 21 11 01 02 03 04 14 13 12 22 23 24 34 33 32 42 41 51 52 53 54'}],dc:['pine 5','bush 21','pine 30','bush 41','pine 55','pine 82','birch 96','pine 111','shelter 125','birch 139','bush 152','shelter 178','house2 191','shelter 211','shelter 224','pine 327','pine 344','house2 357','birch 388','house2 408','pine 421','shelter 433','pine 447','house2 457','pine 467','pine 479','bush 491','pine 505','pine 522','birch 533','pine 550','pine 559','house2 568']}];
+/* ================= VÄRLD 3 OCH 4 =================
+ Skapas av verktyg/gen34.py, ändra i verktyg/varld34.py. Bana 21-30 är natten, 31-40 öarna. */
+LV.push(
+{n:'Månskogen',th:9,part:'Den blå lyktan',w:318,u:13,d:10,q:{n:'månstenar',s:'gem',need:4},o:`
+ put i 3 1
+ plat 9 3 2; plat 13 3 4; plat 17 3 6; plat 21 4 8; stars 13 5 3; stars 17 7 3
+ put q 23 9
+ put i 28 1
+ put e 35 1 0 4
+ lock 42 1
+ put T 47 1; blk 49 4 5; blk 53 1 3; blk 54 1 1; plat 52 3 7; stars 49 6 3
+ put c 53 8
+ put i 56 1
+ gate 64 1 21; put z 68 1 21
+ blk 72 3 2; blk 75 3 4; blk 78 3 2; stars 75 5 3; put w 79 4
+ put g 87 1
+ put A 91 1
+ put R 101 1; pit 102 8; stars 104 5 4; put R 111 1 0 -1
+ hal 117 1 2 3
+ gate 131 1 22; put z 135 1 22
+ blk 139 7 2; blk 146 8 4; hal 148 5 2 2; blk 154 3 2
+ put q 152 5
+ pol 162 1
+ put e 170 1 0 5
+ put y 176 1 23; pit 179 9; bro 179 9 0 23; gate 188 1 24
+ stars 180 2 3
+ put j 194 1 24; put z 199 1 23
+ lock 203 1
+ port 207 1 207 -7 g; room 206 -7 42 5; blk 210 34 8; port 246 -7 246 1 g
+ put y 213 -7 25; gate 217 -7 25 -3; gate 221 -7 26 -3; put z 227 -7 26
+ put q 231 -7
+ water 233 -8 7; water 233 -9 7; put M 236 -8 0 1.8
+ stars 234 -5 5
+ put c 244 -7
+ pit 250 15; put M 253 0 0; put M 258 0 0; put M 262 0 1; stars 252 2 10
+ put w 258 4
+ put U 270 1 0 6.4; plat 272 4 5; plat 277 3 7; stars 272 6 3
+ put c 278 8
+ put B 285 1; put P 291 1 27; put y 294 1 28; put y 297 1 28; gate 300 1 27; gate 303 1 28
+ put q 307 1
+ put F 313 1`,
+ tips:["Ballongen har landat i Nattskogen! Ta fram ficklampan och leta efter månstenarna.", "Ett spöke! När du lyser på det blundar det. Vänder du dig bort smyger det närmare.", "Be {valp} tända lyktan, så öppnas grinden."],
+ lk:[{t:'stava',o:'SVAMP',b:'svamp'},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["natt", "dag"], ["mörk", "ljus"], ["modig", "rädd"], ["tyst", "högljudd"]]}],dc:['svamp 5','mork 18','mork 29','mork 44','stolpe 57','svamp 83','mork 93','svamp 112','mork 125','svamp 135','kal 159','mork 173','kal 190','svamp 198','svamp 267','svamp 275','mork 288','svamp 298','mork 309']},
+{n:'Dimmiga mossen',th:9,part:'Den röda lyktan',w:406,u:13,d:10,q:{n:'ugglefjädrar',s:'fjader',need:4},o:`
+ put i 3 1
+ pit 8 15; put M 11 0 0; put M 16 0 0; put M 20 0 1; stars 10 2 10
+ put g 30 1
+ put S 37 1; put h 42 1; blk 44 4 4; blk 48 1 2; stars 44 5 4
+ lock 54 1
+ pit 58 15; put M 61 0 0; put M 66 0 0; put M 70 0 1; stars 60 2 10
+ put w 66 4
+ put q 77 1
+ put y 80 1 21; pit 83 9; bro 83 9 0 21; gate 92 1 22
+ stars 84 2 3
+ put z 98 1 22; put j 103 1 21
+ put U 106 1 0 6.4; plat 108 4 5; plat 113 3 7; stars 108 6 3
+ put c 114 8
+ put e 123 1 0 4
+ lock 130 1
+ put y 135 1 23; put y 138 1 23; gate 142 1 23
+ pit 146 15; put M 149 0 0; put M 154 0 0; put M 158 0 1; stars 148 2 10
+ put w 154 4
+ put T 167 1; blk 169 4 5; blk 173 1 3; blk 174 1 1; plat 172 3 7; stars 169 6 3
+ put q 173 8
+ put g 180 1
+ put A 184 1
+ put R 194 1; pit 195 8; stars 197 5 4; put R 204 1 0 -1
+ put y 211 1 24; gate 216 1 24
+ put R 228 1; plat 232 9 4; stars 233 5 4; put R 239 5; plat 243 9 8; stars 244 9 3
+ put c 249 9
+ put R 264 1; pit 265 8; stars 267 5 4; put R 274 1 0 -1
+ pol 279 1
+ lock 284 1
+ put y 288 1 25; pit 291 9; bro 291 9 0 25; gate 300 1 26
+ stars 292 2 3
+ put j 306 1 26; put z 311 1 25
+ pit 314 15; put M 317 0 0; put M 322 0 0; put M 326 0 1; stars 316 2 10
+ put w 322 4
+ put q 333 1
+ put S 338 1; put P 345 1 27; put y 348 1 28; gate 351 1 27; gate 354 1 28
+ plat 360 3 2; plat 364 3 4; plat 368 3 6; plat 372 4 8; stars 364 5 3; stars 368 7 3
+ put c 374 9
+ put e 384 1 0 5
+ put g 392 1
+ put q 395 1
+ put F 401 1`,
+ tips:["Mossen är full av paddor och dimma. Hoppa på stockarna och trilla inte i!"],
+ lk:[{t:'las',o:'padda',b:["krabba", "padda", "goose", "uggla"],r:1},{t:'scale',l:15,w:[8,6,5,4,3]},{t:'stava',o:'UGGLA',b:'uggla'}],dc:['mork 5','mork 25','svamp 37','kal 51','kal 75','ogon 94','svamp 108','kal 116','ogon 127','mork 139','kal 163','ogon 177','kal 186','kal 205','mork 218','svamp 230','ogon 239','kal 253','mork 275','mork 288','mork 302','mork 311','mork 331','svamp 340','kal 356','kal 370','kal 384','svamp 395']},
+{n:'Fladdermusgrottan',th:9,part:'Den gröna lyktan',w:125,u:13,d:29,q:{n:'kristaller',s:'gem',need:4},o:`
+ put i 3 1
+ port 8 1 8 -7 g
+ room 6 -7 85 5
+ put e 17 -7 0 4
+ put y 25 -7 21; gate 29 -7 21 -3; gate 33 -7 22 -3; put z 39 -7 22
+ put q 43 -7
+ lock 46 -7 -3
+ water 50 -8 7; water 50 -9 7; put M 53 -8 0 1.8
+ stars 51 -5 5
+ put y 62 -7 23; water 65 -8 9; water 65 -9 9; bro 65 9 -8 23; gate 74 -7 24 -3
+ stars 66 -6 3
+ put j 80 -7 24; put z 85 -7 23
+ put c 87 -7
+ port 89 -7 8 -16 g
+ room 6 -16 76 5
+ put X 14 -16; put X 17 -16; rwall 21 -16 -12
+ put B 28 -16; put P 34 -16 25; put y 37 -16 26; put y 40 -16 26; gate 43 -16 25 -12; gate 46 -16 26 -12
+ put q 50 -16
+ lock 53 -16 -12
+ water 57 -17 7; water 57 -18 7; put M 60 -17 0 1.8
+ stars 58 -14 5
+ put e 73 -16 0 4
+ put c 78 -16
+ port 80 -16 8 -25 g
+ room 6 -25 86 5
+ put S 15 -25; put P 22 -25 27; put y 25 -25 28; gate 28 -25 27 -21; gate 31 -25 28 -21
+ put q 35 -25
+ put y 37 -25 29; water 40 -26 9; water 40 -27 9; bro 40 9 -26 29; gate 49 -25 30 -21
+ stars 41 -24 3
+ put z 55 -25 30; put j 60 -25 29
+ lock 64 -25 -21
+ put y 70 -25 31; gate 74 -25 31 -21; gate 78 -25 32 -21; put z 84 -25 32
+ put q 88 -25
+ port 90 -25 94 1 g; blk 11 80 9
+ put U 98 1 0 6.4; plat 100 4 5; plat 105 3 7; stars 100 6 3
+ put c 106 8
+ put g 113 1
+ put F 120 1`,
+ tips:["Fladdermössen sover upp och ner i grottan. Smyg ner till de tre våningarna!"],
+ lk:[{t:'las',o:'Fladdermusen sover på dagen.',b:["uggla", "fladdermus", "sheep"],r:1},{t:'lamps',w:4,h:3,p:[0,3,5,10]},{t:'par',n:'Hela ord',s:'Sätt ihop två ord till ett nytt ord.',p:[["fladder", "mus"], ["fick", "lampa"], ["läder", "lapp"], ["regn", "båge"]]}],dc:['mork 3','ogon 120']},
+{n:'Lyktstigen',th:9,part:'Den gula lyktan',w:432,u:13,d:10,q:{n:'tändstickor',s:'tandsticka',need:5},o:`
+ put i 3 1
+ gate 13 1 21; put z 17 1 21
+ put e 24 1 0 4
+ put q 29 1
+ put y 34 1 22; gate 38 1 22; gate 42 1 23; put z 48 1 23
+ blk 54 3 2; blk 57 3 4; blk 60 3 2; stars 57 5 3; put w 61 4
+ lock 68 1
+ put y 72 1 24; pit 75 9; bro 75 9 0 24; gate 84 1 25
+ stars 76 2 3
+ put j 90 1 25; put z 95 1 24
+ put g 100 1
+ plat 105 3 2; plat 109 3 4; plat 113 3 6; plat 117 4 8; stars 109 5 3; stars 113 7 3
+ put c 119 9
+ gate 130 1 26; put z 134 1 26
+ lad 138 1 7; plat 139 6 6; plat 146 4 4; stars 140 7 3
+ put q 144 7
+ put B 155 1; box 161 1 2 3; box 163 1 1 1
+ stars 161 4 2
+ put e 172 1 0 5
+ lock 179 1
+ put A 183 1
+ gate 194 1 27; put z 198 1 27
+ put R 208 1; pit 209 8; stars 211 5 4; put R 218 1 0 -1
+ put R 229 1; blk 235 15 4; hal 241 5 1 3; put w 245 6; stars 236 5 4
+ put c 248 5
+ put y 258 1 28; gate 263 1 28; gate 268 1 29; put z 273 1 29
+ pol 279 1
+ blk 282 1 1; bar 284 6 2; bar 284 6 3; blk 290 1 3; blk 291 1 1; put k 289 1; stars 284 4 6; door 296
+ put y 300 1 30; pit 303 9; bro 303 9 0 30; gate 312 1 31
+ stars 304 2 3
+ put z 318 1 31; put j 323 1 30
+ put q 325 1
+ port 328 1 328 -7 g; room 327 -7 68 5; blk 331 60 8; port 393 -7 393 1 g
+ gate 337 -7 32 -3; put z 341 -7 32
+ put e 348 -7 0 4
+ put q 353 -7
+ put B 357 -7; put P 363 -7 33; put y 366 -7 34; put y 369 -7 34; gate 372 -7 33 -3; gate 375 -7 34 -3
+ water 380 -8 7; water 380 -9 7; put M 383 -8 0 1.8
+ stars 381 -5 5
+ put c 391 -7
+ lock 398 1
+ pit 402 15; put M 405 0 0; put M 410 0 0; put M 414 0 1; stars 404 2 10
+ put w 410 4
+ put q 421 1
+ put F 427 1`,
+ tips:["Någon har släckt alla lyktor längs stigen. {valp} kan tända dem igen!"],
+ lk:[{t:'stava',o:'LYKTA',b:'lantern'},{t:'order',h:['g','v','c','s'],c:[['{valp} står bredvid {collie}.',o=>Math.abs(px(o,'v')-px(o,'c'))==1],['Fåret står längst till vänster.',o=>px(o,'s')==0],['Gåsen står precis till höger om Fåret.',o=>px(o,'g')==1],['{collie} står längst till höger.',o=>px(o,'c')==3]]},{t:'par',n:'Rim',s:'Vilka ord rimmar?',p:[["bok", "klok"], ["natt", "katt"], ["sten", "ben"], ["mus", "hus"]]}],dc:['ogon 5','ogon 15','stolpe 26','stolpe 35','ogon 48','mork 65','stolpe 86','kal 96','ogon 109','stolpe 118','ogon 132','mork 141','mork 151','kal 164','stolpe 181','ogon 196','mork 219','kal 227','kal 252','kal 266','ogon 278','mork 294','kal 314','ogon 395','kal 419']},
+{n:'Nattrallyt',th:9,part:'Den lila lyktan',w:574,u:13,d:4,q:{n:'stjärnskott',s:'stjarnskott',need:5},o:`
+ put i 3 1
+ put A 8 1
+ hal 13 1 3 3
+ put R 27 1; pit 28 8; stars 30 5 4; put R 37 1 0 -1
+ put e 45 1 0 3
+ put R 58 1; plat 62 9 4; stars 63 5 4; put R 69 5; plat 73 9 8; stars 74 9 3
+ put q 79 9
+ gate 95 1 21; put z 99 1 21
+ put R 109 1; blk 115 15 4; hal 121 5 1 3; put w 125 6; stars 116 5 4
+ put c 128 5
+ put R 142 1; pit 143 8; stars 145 5 4; put R 152 1 0 -1
+ put y 159 1 22; gate 164 1 22; gate 169 1 23; put z 174 1 23
+ blk 180 7 2; blk 187 8 4; hal 189 5 2 2; blk 195 3 2
+ put q 193 5
+ pol 203 1
+ lock 208 1
+ put S 214 1; put P 221 1 24; put y 224 1 25; gate 227 1 24; gate 230 1 25
+ put A 235 1
+ put R 245 1; pit 246 8; stars 248 5 4; put R 255 1 0 -1
+ put e 263 1 0 3
+ hal 271 1 2 2
+ put R 284 1; plat 288 9 4; stars 289 5 4; put R 295 5; plat 299 9 8; stars 300 9 3
+ put q 305 9
+ put y 316 1 26; gate 321 1 26
+ put R 333 1; blk 339 15 4; hal 345 5 1 3; put w 349 6; stars 340 5 4
+ put q 352 5
+ put R 366 1; pit 367 8; stars 369 5 4; put R 376 1 0 -1
+ pol 381 1
+ put y 385 1 27; pit 388 9; bro 388 9 0 27; gate 397 1 28
+ stars 389 2 3
+ put j 403 1 28; put z 408 1 27
+ lock 412 1
+ put T 417 1; blk 419 4 5; blk 423 1 3; blk 424 1 1; plat 422 3 7; stars 419 6 3
+ put c 423 8
+ put A 428 1
+ blk 432 7 2; blk 439 8 4; hal 441 5 2 2; blk 447 3 2
+ put q 445 5
+ gate 462 1 29; put z 466 1 29
+ put R 476 1; pit 477 8; stars 479 5 4; put R 486 1 0 -1
+ put R 497 1; plat 501 9 4; stars 502 5 4; put R 508 5; plat 512 9 8; stars 513 9 3
+ put c 518 9
+ hal 528 1 4 3
+ pol 537 1
+ put B 543 1; put P 549 1 30; put y 552 1 31; put y 555 1 31; gate 558 1 30; gate 561 1 31
+ put F 569 1`,
+ tips:["Nattrally! Strålkastarna på fyrhjulingen lyser långt. Spöken flyger undan när du kör."],
+ lk:[{t:'stava',o:'STJÄRNA',b:'star'},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["snabb", "långsam"], ["fram", "bak"], ["högt", "lågt"], ["stor", "liten"]]}],dc:['mork 5','mork 17','stolpe 38','kal 49','kal 60','stolpe 68','mork 78','kal 91','stolpe 102','mork 132','mork 153','mork 166','stolpe 175','mork 200','mork 210','mork 222','mork 235','kal 256','mork 268','mork 278','mork 287','kal 297','kal 305','kal 317','mork 331','mork 356','stolpe 377','stolpe 399','kal 407','kal 427','mork 452','mork 464','kal 487','kal 496','mork 505','stolpe 518','stolpe 527','mork 539','stolpe 547','mork 563']},
+{n:'Övergivna tivolit',th:10,part:'Den rosa lyktan',w:404,u:13,d:10,q:{n:'biljetter',s:'biljett',need:5},o:`
+ put i 3 1
+ put T 9 1; blk 11 4 5; blk 15 1 3; blk 16 1 1; plat 14 3 7; stars 11 6 3
+ put e 24 1 0 4
+ put U 30 1 0 6.4; plat 32 4 5; plat 37 3 7; stars 32 6 3
+ put q 38 8
+ put X 44 1; put X 47 1; rwall 51 1 8
+ put S 59 1; put h 64 1; blk 66 4 4; blk 70 1 2; stars 66 5 4
+ lock 76 1
+ put T 81 1; blk 83 4 5; blk 87 1 3; blk 88 1 1; plat 86 3 7; stars 83 6 3
+ put c 87 8
+ put y 92 1 21; pit 95 9; bro 95 9 0 21; gate 104 1 22
+ stars 96 2 3
+ put z 110 1 22; put j 115 1 21
+ put U 118 1 0 6.4; plat 120 4 5; plat 125 3 7; stars 120 6 3
+ put q 126 8
+ put y 133 1 23; gate 137 1 23; gate 141 1 24; put z 147 1 24
+ put e 156 1 0 5
+ lock 163 1
+ plat 166 3 5; put j 167 6 25; pit 170 7; bro 170 7 0 25; stars 171 1 5
+ put X 181 1; put X 184 1; bwall 188 1 8
+ put S 196 1; put h 201 1; blk 203 4 4; blk 207 1 2; stars 203 5 4
+ put q 211 1
+ put A 214 1
+ put R 224 1; pit 225 8; stars 227 5 4; put R 234 1 0 -1
+ put R 245 1; plat 249 9 4; stars 250 5 4; put R 256 5; plat 260 9 8; stars 261 9 3
+ put c 266 9
+ put y 277 1 26; gate 282 1 26; gate 287 1 27; put z 292 1 27
+ put R 304 1; pit 305 8; stars 307 5 4; put R 314 1 0 -1
+ pol 319 1
+ lock 324 1
+ put T 329 1; blk 331 4 5; blk 335 1 3; blk 336 1 1; plat 334 3 7; stars 331 6 3
+ put q 335 8
+ put U 340 1 0 6.4; plat 342 4 5; plat 347 3 7; stars 342 6 3
+ put c 348 8
+ put B 355 1; put P 361 1 28; put y 364 1 29; put y 367 1 29; gate 370 1 28; gate 373 1 29
+ put e 382 1 0 5
+ put g 390 1
+ put q 393 1
+ put F 399 1`,
+ tips:["Ett gammalt tivoli! Ingen har varit här på länge. Eller vem är det som fnissar?"],
+ lk:[{t:'las',o:'Ballongen flög högt upp i luften.',b:["goose", "ballong", "sheep"],r:1},{t:'push',m:['#######','#..x..#','#.b.b.#','#..L..#','#.x...#','#######']},{t:'par',n:'Hela ord',s:'Sätt ihop två ord till ett nytt ord.',p:[["berg", "bana"], ["glass", "strut"], ["spring", "brunn"], ["clown", "näsa"]]}],dc:['pariserhjul 5','pariserhjul 19','pariserhjul 31','talt 44','talt 52','kal 61','pariserhjul 73','kal 91','talt 106','stolpe 114','talt 127','stolpe 143','stolpe 152','stolpe 165','kal 179','talt 192','pariserhjul 210','talt 220','talt 235','stolpe 247','pariserhjul 255','pariserhjul 265','kal 276','kal 290','stolpe 302','kal 315','talt 326','stolpe 340','talt 354','talt 362','talt 375','talt 388']},
+{n:'Uggletornet',th:10,part:'Den orange lyktan',w:87,u:47,d:3,q:{n:'ugglefjädrar',s:'fjader',need:4},bk:[[6,1,76,33,'#2c2550']],o:`
+ put i 1 1
+ port 4 1 8 3 d
+ blk 6 76 33
+ room 7 3 67 5
+ put S 14 3; put P 21 3 21; put y 24 3 22; gate 27 3 21 7; gate 30 3 22 7
+ put e 39 3 0 4
+ lock 46 3 7
+ put y 52 3 23; gate 56 3 23 7; gate 60 3 24 7; put z 66 3 24
+ put q 70 3
+ port 72 3 8 11 d
+ room 7 11 65 5
+ put y 12 11 25; water 15 10 9; water 15 9 9; bro 15 9 10 25; gate 24 11 26 15
+ stars 16 12 3
+ put j 30 11 26; put z 35 11 25
+ put X 39 11; put X 42 11; rwall 46 11 15
+ put c 50 11
+ put q 51 11
+ lock 54 11 15
+ water 58 10 7; water 58 9 7; put M 61 10 0 1.8
+ stars 59 13 5
+ port 70 11 8 19 d
+ room 7 19 69 5
+ put y 14 19 27; gate 18 19 27 23; gate 22 19 28 23; put z 28 19 28
+ put B 35 19; put P 41 19 29; put y 44 19 30; put y 47 19 30; gate 50 19 29 23; gate 53 19 30 23
+ lock 59 19 23
+ put e 67 19 0 4
+ put q 72 19
+ port 74 19 8 27 d
+ room 7 27 74 5
+ put y 12 27 31; water 15 26 9; water 15 25 9; bro 15 9 26 31; gate 24 27 32 31
+ stars 16 28 3
+ put z 30 27 32; put j 35 27 31
+ put S 40 27; put P 47 27 33; put y 50 27 34; gate 53 27 33 31; gate 56 27 34 31
+ lock 62 27 31
+ water 66 26 7; water 66 25 7; put M 69 26 0 1.8
+ stars 67 29 5
+ put c 77 27
+ port 79 27 14 34 d
+ put i 16 34; plat 19 3 36; plat 23 3 38; put V 29 38 0; plat 32 5 40; put U 38 34 0 9; plat 40 4 42; put w 41 44; stars 32 41 4; plat 45 5 40; stars 45 41 4
+ put q 34 41
+ put c 42 43
+ put F 76 34`,
+ tips:["Högst upp i tornet bor den kloka ugglan. Fyra våningar upp!", "Nu är du uppe på taket! Klättra, åk hiss och låt fläkten blåsa upp dig."],
+ lk:[{t:'stava',o:'NYCKEL',b:'key'},{t:'code',m:['H..','#.#','c..','.#M']},{t:'las',o:'Ugglan kan flyga helt tyst.',b:["fladdermus", "uggla", "goose", "duck"],r:1},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["upp", "ner"], ["klok", "dum"], ["vaken", "sovande"], ["gammal", "ung"]]}],dc:['kal 2']},
+{n:'Spökbyn',th:10,part:'Den vita lyktan',w:487,u:13,d:10,q:{n:'nattmössor',s:'mossa',need:5},o:`
+ put i 3 1
+ put e 12 1 0 4
+ put e 22 1 0 5
+ lad 29 1 7; plat 30 6 6; plat 37 4 4; stars 31 7 3
+ put q 35 7
+ lock 45 1
+ put y 49 1 21; pit 52 9; bro 52 9 0 21; gate 61 1 22
+ stars 53 2 3
+ put j 67 1 22; put z 72 1 21
+ put e 79 1 0 5
+ put B 87 1; box 93 1 2 3; box 95 1 1 1
+ stars 93 4 2
+ put y 102 1 23; gate 106 1 23; gate 110 1 24; put z 116 1 24
+ plat 122 3 2; plat 126 3 4; plat 130 3 6; plat 134 4 8; stars 126 5 3; stars 130 7 3
+ put c 136 9
+ put g 144 1
+ port 148 1 148 -7 g; room 147 -7 75 5; blk 151 67 8; port 220 -7 220 1 g
+ put B 154 -7; put P 160 -7 25; put y 163 -7 26; put y 166 -7 26; gate 169 -7 25 -3; gate 172 -7 26 -3
+ put q 176 -7
+ put e 182 -7 0 4
+ lock 189 -7 -3
+ put y 193 -7 27; water 196 -8 9; water 196 -9 9; bro 196 9 -8 27; gate 205 -7 28 -3
+ stars 197 -6 3
+ put z 211 -7 28; put j 216 -7 27
+ put c 218 -7
+ blk 223 1 1; bar 225 6 2; bar 225 6 3; blk 231 1 3; blk 232 1 1; put k 230 1; stars 225 4 6; door 237
+ gate 246 1 29; put z 250 1 29
+ put e 257 1 0 5
+ lock 264 1
+ put A 268 1
+ put R 278 1; pit 279 8; stars 281 5 4; put R 288 1 0 -1
+ put y 295 1 30; gate 300 1 30; gate 305 1 31; put z 310 1 31
+ put R 322 1; plat 326 9 4; stars 327 5 4; put R 333 5; plat 337 9 8; stars 338 9 3
+ put q 343 9
+ pol 352 1
+ put X 357 1; put X 360 1; rwall 364 1 8
+ put S 371 1; put P 378 1 32; put y 381 1 33; gate 384 1 32; gate 387 1 33
+ pit 392 15; put M 395 0 0; put M 400 0 0; put M 404 0 1; stars 394 2 10
+ put w 400 4
+ put T 413 1; blk 415 4 5; blk 419 1 3; blk 420 1 1; plat 418 3 7; stars 415 6 3
+ put q 419 8
+ lock 425 1
+ put e 433 1 0 5
+ put B 441 1; put P 447 1 34; put y 450 1 35; put y 453 1 35; gate 456 1 34; gate 459 1 35
+ put U 464 1 0 6.4; plat 466 4 5; plat 471 3 7; stars 466 6 3
+ put c 472 8
+ put q 476 1
+ put F 482 1`,
+ tips:["I den här byn bor bara spöken. De är nyfikna på dig, så lys på dem!"],
+ lk:[{t:'stava',o:'SPÖKE',b:'spok'},{t:'pack',w:4,h:4,p:['##/##','###/#','#/#/##','####']},{t:'cans',c:[8,5,3],s:[8,0,0],g:4},{t:'par',n:'Rim',s:'Vilka ord rimmar?',p:[["tak", "sak"], ["hus", "ljus"], ["bord", "ord"], ["spis", "gris"]]}],dc:['ogon 5','stolpe 15','house2 29','stolpe 38','stolpe 63','kal 75','house2 89','house2 99','stolpe 112','kal 123','stolpe 131','kal 145','kal 226','stolpe 235','stolpe 248','ogon 257','house2 269','kal 289','ogon 302','ogon 310','house2 321','house2 329','house2 341','house2 353','kal 363','house2 377','house2 409','house2 423','stolpe 431','ogon 442','ogon 454','house2 463','ogon 473']},
+{n:'Slottsparken',th:10,part:'Den turkosa lyktan',w:504,u:13,d:10,q:{n:'nycklar',s:'goldkey',need:5},o:`
+ put i 3 1
+ put y 8 1 21; pit 11 9; bro 11 9 0 21; gate 20 1 22
+ stars 12 2 3
+ put z 26 1 22; put j 31 1 21
+ put e 38 1 0 5
+ put B 46 1; put P 52 1 23; put y 55 1 24; put y 58 1 24; gate 61 1 23; gate 64 1 24
+ lock 70 1
+ put q 73 1
+ put y 78 1 25; gate 82 1 25; gate 86 1 26; put z 92 1 26
+ pit 97 15; put M 100 0 0; put M 105 0 0; put M 109 0 1; stars 99 2 10
+ put w 105 4
+ put T 118 1; blk 120 4 5; blk 124 1 3; blk 125 1 1; plat 123 3 7; stars 120 6 3
+ put c 124 8
+ put A 129 1
+ put R 139 1; blk 145 15 4; hal 151 5 1 3; put w 155 6; stars 146 5 4
+ put q 158 5
+ put y 168 1 27; gate 173 1 27; gate 178 1 28; put z 183 1 28
+ put R 195 1; pit 196 8; stars 198 5 4; put R 205 1 0 -1
+ put R 216 1; plat 220 9 4; stars 221 5 4; put R 227 5; plat 231 9 8; stars 232 9 3
+ put c 237 9
+ gate 253 1 29; put z 257 1 29
+ pol 261 1
+ lock 266 1
+ put S 272 1; put P 279 1 30; put y 282 1 31; gate 285 1 30; gate 288 1 31
+ put y 293 1 32; pit 296 9; bro 296 9 0 32; gate 305 1 33
+ stars 297 2 3
+ put j 311 1 33; put z 316 1 32
+ put e 323 1 0 5
+ put q 328 1
+ port 331 1 331 -7 g; room 330 -7 85 5; blk 334 77 8; port 413 -7 413 1 g
+ put X 336 -7; put X 339 -7; rwall 343 -7 -3
+ put y 350 -7 34; gate 354 -7 34 -3; gate 358 -7 35 -3; put z 364 -7 35
+ water 369 -8 7; water 369 -9 7; put M 372 -8 0 1.8
+ stars 370 -5 5
+ put q 380 -7
+ lock 383 -7 -3
+ put B 389 -7; put P 395 -7 36; put y 398 -7 37; put y 401 -7 37; gate 404 -7 36 -3; gate 407 -7 37 -3
+ put c 411 -7
+ blk 416 1 1; bar 418 6 2; bar 418 6 3; blk 424 1 3; blk 425 1 1; put k 423 1; stars 418 4 6; door 430
+ put g 436 1
+ pit 440 15; put M 443 0 0; put M 448 0 0; put M 452 0 1; stars 442 2 10
+ put w 448 4
+ lock 461 1
+ put e 469 1 0 5
+ plat 476 3 2; plat 480 3 4; plat 484 3 6; plat 488 4 8; stars 480 5 3; stars 484 7 3
+ put q 490 9
+ put F 499 1`,
+ tips:["Slottet är nära! I parken har någon tappat fem nycklar till slottsporten."],
+ lk:[{t:'pipe',w:5,h:4,p:'00 01 02 12 11 10 20 30 31 21 22 23 33 43'},{t:'stava',o:'KATT',b:'katt'},{t:'las',o:'Den svarta katten har gula ögon.',b:["uggla", "katt", "padda", "spok"],r:1},{t:'sudo',p:'v.....s..c.....g'}],dc:['kal 5','svamp 22','stolpe 36','mork 50','mork 58','svamp 67','svamp 80','svamp 88','stolpe 114','mork 128','svamp 139','mork 162','stolpe 171','stolpe 182','kal 190','svamp 206','mork 214','mork 222','stolpe 230','stolpe 240','kal 251','kal 260','stolpe 273','svamp 290','kal 307','svamp 315','mork 329','svamp 419','svamp 432','stolpe 457','svamp 471','svamp 484','kal 497']},
+{n:'Spökslottet',th:10,part:'Den gyllene lyktan',w:100,u:55,d:3,q:{n:'kronjuveler',s:'gem',need:4},bk:[[6,1,89,41,'#33285c']],o:`
+ put i 1 1
+ port 4 1 8 3 d
+ blk 6 89 41
+ room 7 3 84 5
+ put e 16 3 0 4
+ put B 24 3; put P 30 3 21; put y 33 3 22; put y 36 3 22; gate 39 3 21 7; gate 42 3 22 7
+ lock 48 3 7
+ put q 51 3
+ put y 53 3 23; water 56 2 9; water 56 1 9; bro 56 9 2 23; gate 65 3 24 7
+ stars 57 4 3
+ put j 71 3 24; put z 76 3 23
+ put e 83 3 0 4
+ port 89 3 8 11 d
+ room 7 11 82 5
+ put y 14 11 25; gate 18 11 25 15; gate 22 11 26 15; put z 28 11 26
+ put X 34 11; put X 37 11; rwall 41 11 15
+ lock 47 11 15
+ put S 53 11; put P 60 11 27; put y 63 11 28; gate 66 11 27 15; gate 69 11 28 15
+ put c 73 11
+ water 75 10 7; water 75 9 7; put M 78 10 0 1.8
+ stars 76 13 5
+ port 87 11 8 19 d
+ room 7 19 84 5
+ put y 12 19 29; water 15 18 9; water 15 17 9; bro 15 9 18 29; gate 24 19 30 23
+ stars 16 20 3
+ put z 30 19 30; put j 35 19 29
+ put e 42 19 0 4
+ put q 47 19
+ lock 50 19 23
+ put B 56 19; put P 62 19 31; put y 65 19 32; put y 68 19 32; gate 71 19 31 23; gate 74 19 32 23
+ put e 83 19 0 4
+ port 89 19 8 27 d
+ room 7 27 79 5
+ lock 13 27 31
+ put S 19 27; put P 26 27 33; put y 29 27 34; gate 32 27 33 31; gate 35 27 34 31
+ put y 42 27 35; gate 46 27 35 31; gate 50 27 36 31; put z 56 27 36
+ water 61 26 7; water 61 25 7; put M 64 26 0 1.8
+ stars 62 29 5
+ put c 72 27
+ put e 78 27 0 4
+ port 84 27 8 35 d
+ room 7 35 87 5
+ put X 13 35; put X 16 35; bwall 20 35 39
+ put B 27 35; put P 33 35 37; put y 36 35 38; put y 39 35 38; gate 42 35 37 39; gate 45 35 38 39
+ lock 51 35 39
+ put y 55 35 39; water 58 34 9; water 58 33 9; bro 58 9 34 39; gate 67 35 40 39
+ stars 59 36 3
+ put j 73 35 40; put z 78 35 39
+ put e 85 35 0 4
+ put q 90 35
+ port 92 35 14 42 d
+ put i 16 42; plat 19 3 44; plat 23 3 46; put V 29 46 0; plat 32 5 48; put U 38 42 0 9; plat 40 4 50; put w 41 52; stars 32 49 4; plat 45 5 48; stars 45 49 4
+ put q 34 49
+ put c 42 51
+ put F 89 42`,
+ tips:["Spökslottet! Spökkungen har den sista lyktan, högst upp på taket. Våga gå in!", "Nu är du uppe på taket! Klättra, åk hiss och låt fläkten blåsa upp dig."],
+ lk:[{t:'stava',o:'SKELETT',b:'skelett'},{t:'lamps',w:4,h:4,p:[0,3,6,9,12,15]},{t:'las',o:'Spöket är vitt och säger bu.',b:["spok", "katt", "goose", "sheep"],r:0},{t:'order',h:['v','c','g','s','a'],c:[['Ankan står i mitten.',o=>px(o,'a')==2],['{valp} står längst till vänster.',o=>px(o,'v')==0],['Fåret står bredvid {valp}.',o=>px(o,'s')==1],['Gåsen står längst till höger.',o=>px(o,'g')==4]]},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["läskig", "snäll"], ["öppen", "stängd"], ["först", "sist"], ["ensam", "tillsammans"]]}],dc:['stolpe 2']},
+{n:'Flamingostranden',th:11,part:'Parasollerna',w:353,u:13,d:10,q:{n:'snäckor',s:'shell',need:4},hav:1,o:`
+ put i 3 1
+ blk 9 3 2; blk 12 3 4; blk 15 3 2; stars 12 5 3
+ put i 21 1
+ sim 25 0 12 7
+ stars 26 -2 4
+ put q 31 -6
+ put g 44 1
+ put T 49 1; blk 51 4 5; blk 55 1 3; blk 56 1 1; plat 54 3 7; stars 51 6 3
+ put c 55 8
+ lock 61 1
+ put S 68 1; put h 73 1; blk 75 4 4; blk 79 1 2; stars 75 5 4
+ put y 84 1 21; pit 87 9; bro 87 9 0 21; gate 96 1 22
+ stars 88 2 3
+ put z 102 1 22; put j 107 1 21
+ sim 111 0 16 9
+ stars 112 -2 4
+ put q 119 -8
+ put A 132 1
+ hal 137 1 3 3
+ put R 151 1; pit 152 8; stars 154 5 4; put R 161 1 0 -1
+ put R 172 1; plat 176 9 4; stars 177 5 4; put R 183 5; plat 187 9 8; stars 188 9 3
+ put c 193 9
+ put y 204 1 23; gate 209 1 23; gate 214 1 24; put z 219 1 24
+ pol 225 1
+ plat 230 3 2; plat 234 3 4; plat 238 3 6; plat 242 4 8; stars 234 5 3; stars 238 7 3
+ put q 244 9
+ lock 251 1
+ pit 255 15; put M 258 0 0; put M 263 0 0; put M 267 0 1; stars 257 2 10
+ put w 263 4
+ put B 277 1; put P 283 1 25; put y 286 1 26; put y 289 1 26; gate 292 1 25; gate 295 1 26
+ sim 301 0 14 8
+ stars 302 -2 4
+ put c 308 -7
+ put g 322 1
+ blk 325 1 1; bar 327 6 2; bar 327 6 3; blk 333 1 3; blk 334 1 1; put k 332 1; stars 327 4 6; door 339
+ put q 342 1
+ put F 348 1`,
+ tips:["Välkommen till Aruba! Fyra snäckor är gömda, några under vattnet.", "Här kan du simma! Håll in Hopp för att simma uppåt."],
+ lk:[{t:'las',o:'flamingo',b:["krabba", "flamingo", "palm", "duck"],r:1},{t:'par',n:'Rim',s:'Vilka ord rimmar?',p:[["sand", "hand"], ["ö", "kö"], ["fisk", "disk"], ["båt", "gråt"]]}],dc:['palm 5','palm 20','divi 34','kaktus 42','palm 59','palm 71','kaktus 84','palm 98','divi 113','hydda 123','parasoll 135','flamingo 146','flamingo 162','flamingo 170','hydda 182','parasoll 193','hydda 207','parasoll 221','palm 232','flamingo 242','palm 272','divi 283','kaktus 297','flamingo 307','flamingo 320','kaktus 329','palm 341']},
+{n:'Korallrevet',th:11,part:'Badbollen',w:390,u:13,d:10,q:{n:'pärlor',s:'parla',need:5},hav:1,o:`
+ put i 3 1
+ sim 9 0 24 8
+ box 14 -7 2 4
+ stars 11 -2 2
+ box 24 -7 2 5
+ stars 21 -3 2
+ put q 20 -7
+ put g 40 1
+ lock 45 1
+ sim 50 0 34 10
+ box 55 -9 2 6
+ stars 52 -2 2
+ box 65 -9 2 7
+ stars 62 -3 2
+ box 75 -9 2 6
+ stars 72 -4 2
+ put c 61 -9
+ put y 90 1 21; put y 93 1 21; gate 97 1 21
+ put U 101 1 0 6.4; plat 103 4 5; plat 108 3 7; stars 103 6 3
+ put q 109 8
+ sim 115 0 30 10
+ box 120 -9 2 6
+ stars 117 -2 2
+ box 130 -9 2 7
+ stars 127 -3 2
+ box 140 -9 2 6
+ stars 137 -4 2
+ put q 126 -9
+ lock 151 1
+ put y 155 1 22; pit 158 9; bro 158 9 0 22; gate 167 1 23
+ stars 159 2 3
+ put j 173 1 23; put z 178 1 22
+ put A 181 1
+ hal 186 1 2 3
+ put R 199 1; pit 200 8; stars 202 5 4; put R 209 1 0 -1
+ put R 220 1; plat 224 9 4; stars 225 5 4; put R 231 5; plat 235 9 8; stars 236 9 3
+ put c 241 9
+ pol 250 1
+ sim 255 0 38 10
+ box 260 -9 2 6
+ stars 257 -2 2
+ box 270 -9 2 7
+ stars 267 -3 2
+ box 280 -9 2 6
+ stars 277 -4 2
+ put q 266 -9
+ lock 299 1
+ pit 303 15; put M 306 0 0; put M 311 0 0; put M 315 0 1; stars 305 2 10
+ put w 311 4
+ sim 324 0 26 9
+ box 329 -8 2 5
+ stars 326 -2 2
+ box 339 -8 2 6
+ stars 336 -3 2
+ put c 335 -8
+ put B 357 1; put P 363 1 24; put y 366 1 25; put y 369 1 25; gate 372 1 24; gate 375 1 25
+ put q 379 1
+ put F 385 1`,
+ tips:["Under ytan finns ett helt korallrev. Dyk ner och leta efter pärlorna!"],
+ lk:[{t:'stava',o:'FISK',b:'fisk'},{t:'scale',l:19,w:[10,8,7,5,4,2]},{t:'las',o:'Bläckfisken har åtta armar.',b:["fisk", "blackfisk", "krabba"],r:1}],dc:['kaktus 5','palm 17','kaktus 29','kaktus 41','palm 52','hydda 61','divi 71','kaktus 81','kaktus 94','flamingo 103','flamingo 111','divi 119','palm 129','hydda 142','flamingo 153','parasoll 169','palm 180','divi 188','palm 196','parasoll 210','flamingo 219','divi 233','divi 242','palm 257','parasoll 266','divi 278','divi 292','flamingo 320','kaktus 328','hydda 342','parasoll 351','palm 362','kaktus 377']},
+{n:'Krabbkusten',th:11,part:'Grillen',w:435,u:13,d:10,q:{n:'snäckor',s:'shell',need:5},hav:1,o:`
+ put i 3 1
+ put g 10 1
+ put g 16 1
+ put y 20 1 21; pit 23 9; bro 23 9 0 21; gate 32 1 22
+ stars 24 2 3
+ put z 38 1 22; put j 43 1 21
+ put B 48 1; box 54 1 2 3; box 56 1 1 1
+ stars 54 4 2
+ lock 62 1
+ pit 66 15; put M 69 0 0; put M 74 0 0; put M 78 0 1; stars 68 2 10
+ put w 74 4
+ put g 88 1
+ put T 93 1; blk 95 4 5; blk 99 1 3; blk 100 1 1; plat 98 3 7; stars 95 6 3
+ put q 99 8
+ put S 106 1; put P 113 1 23; put y 116 1 24; gate 119 1 23; gate 122 1 24
+ sim 128 0 14 8
+ stars 129 -2 4
+ put c 135 -7
+ put A 147 1
+ hal 152 1 3 3
+ put R 166 1; blk 172 15 4; hal 178 5 1 3; put w 182 6; stars 173 5 4
+ put q 185 5
+ put y 195 1 25; gate 200 1 25; gate 205 1 26; put z 210 1 26
+ put R 222 1; pit 223 8; stars 225 5 4; put R 232 1 0 -1
+ pol 237 1
+ lock 242 1
+ put g 248 1
+ plat 253 3 2; plat 257 3 4; plat 261 3 6; plat 265 4 8; stars 257 5 3; stars 261 7 3
+ put c 267 9
+ put y 275 1 27; gate 279 1 27; gate 283 1 28; put z 289 1 28
+ put S 297 1; put h 302 1; blk 304 4 4; blk 308 1 2; stars 304 5 4
+ port 313 1 313 -7 g; room 312 -7 78 5; blk 316 70 8; port 388 -7 388 1 g
+ put B 319 -7; put P 325 -7 29; put y 328 -7 30; put y 331 -7 30; gate 334 -7 29 -3; gate 337 -7 30 -3
+ water 342 -8 7; water 342 -9 7; put M 345 -8 0 1.8
+ stars 343 -5 5
+ put q 353 -7
+ put g 357 -7
+ put y 361 -7 31; water 364 -8 9; water 364 -9 9; bro 364 9 -8 31; gate 373 -7 32 -3
+ stars 365 -6 3
+ put j 379 -7 32; put z 384 -7 31
+ put c 386 -7
+ lock 393 1
+ sim 398 0 16 9
+ stars 399 -2 4
+ put q 406 -8
+ put g 421 1
+ put q 424 1
+ put F 430 1`,
+ tips:["Krabborna vaktar stranden. {collie} kan valla dem precis som får!"],
+ lk:[{t:'stava',o:'KRABBA',b:'krabba'},{t:'pipe',w:5,h:4,p:'01 00 10 11 12 02 03 13 23 22 21 31 41'},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["blöt", "torr"], ["varm", "kall"], ["djup", "grund"], ["mjuk", "hård"]]}],dc:['hydda 5','parasoll 19','palm 34','flamingo 48','kaktus 56','divi 83','palm 103','kaktus 113','parasoll 125','kaktus 133','parasoll 143','palm 151','divi 159','palm 189','kaktus 198','divi 210','divi 233','palm 244','palm 255','palm 269','palm 277','kaktus 291','flamingo 300','kaktus 390','kaktus 400','palm 408','flamingo 418','palm 426']},
+{n:'Kaktusrallyt',th:11,part:'Fruktfatet',w:582,u:13,d:4,q:{n:'mangofrukter',s:'mango',need:5},o:`
+ put i 3 1
+ put A 8 1
+ hal 13 1 3 3
+ put R 27 1; pit 28 8; stars 30 5 4; put R 37 1 0 -1
+ put R 48 1; plat 52 9 4; stars 53 5 4; put R 59 5; plat 63 9 8; stars 64 9 3
+ put q 69 9
+ put y 80 1 21; gate 85 1 21; gate 90 1 22; put z 95 1 22
+ put R 107 1; blk 113 15 4; hal 119 5 1 3; put w 123 6; stars 114 5 4
+ put c 126 5
+ blk 134 7 2; blk 141 8 4; hal 143 5 2 2; blk 149 3 2
+ put q 147 5
+ put R 163 1; pit 164 8; stars 166 5 4; put R 173 1 0 -1
+ pol 178 1
+ lock 183 1
+ put y 187 1 23; pit 190 9; bro 190 9 0 23; gate 199 1 24
+ stars 191 2 3
+ put j 205 1 24; put z 210 1 23
+ put T 214 1; blk 216 4 5; blk 220 1 3; blk 221 1 1; plat 219 3 7; stars 216 6 3
+ put c 220 8
+ put A 225 1
+ gate 236 1 25; put z 240 1 25
+ put R 250 1; plat 254 9 4; stars 255 5 4; put R 261 5; plat 265 9 8; stars 266 9 3
+ put q 271 9
+ put R 286 1; pit 287 8; stars 289 5 4; put R 296 1 0 -1
+ hal 302 1 4 3
+ put R 317 1; blk 323 15 4; hal 329 5 1 3; put w 333 6; stars 324 5 4
+ put q 336 5
+ put y 346 1 26; gate 351 1 26
+ put R 363 1; pit 364 8; stars 366 5 4; put R 373 1 0 -1
+ pol 378 1
+ put B 384 1; put P 390 1 27; put y 393 1 28; put y 396 1 28; gate 399 1 27; gate 402 1 28
+ lock 408 1
+ put g 414 1
+ blk 417 1 1; bar 419 6 2; bar 419 6 3; blk 425 1 3; blk 426 1 1; put k 424 1; stars 419 4 6; door 431
+ put A 435 1
+ put y 441 1 29; gate 446 1 29; gate 451 1 30; put z 456 1 30
+ blk 462 7 2; blk 469 8 4; hal 471 5 2 2; blk 477 3 2
+ put q 475 5
+ put R 491 1; plat 495 9 4; stars 496 5 4; put R 502 5; plat 506 9 8; stars 507 9 3
+ put c 512 9
+ put R 527 1; pit 528 8; stars 530 5 4; put R 537 1 0 -1
+ pol 542 1
+ lock 547 1
+ put S 553 1; put P 560 1 31; put y 563 1 32; gate 566 1 31; gate 569 1 32
+ put F 577 1`,
+ tips:["Aruba har en öken också! Kör mellan kaktusarna och hitta fem mangofrukter."],
+ lk:[{t:'stava',o:'KAKTUS',b:'kaktus'},{t:'code',m:['H.|.c','.#..#','..|.M']},{t:'par',n:'Hela ord',s:'Sätt ihop två ord till ett nytt ord.',p:[["fyr", "hjuling"], ["sol", "sken"], ["sand", "slott"], ["glas", "ögon"]]}],dc:['divi 5','kaktus 18','divi 38','kaktus 52','kaktus 61','kaktus 69','divi 82','divi 95','divi 107','divi 130','kaktus 154','kaktus 174','divi 185','kaktus 201','divi 213','kaktus 224','kaktus 238','divi 249','kaktus 258','divi 267','kaktus 281','kaktus 297','kaktus 311','kaktus 340','kaktus 348','kaktus 357','kaktus 374','kaktus 382','kaktus 392','kaktus 404','kaktus 420','kaktus 433','kaktus 448','kaktus 482','divi 493','kaktus 503','kaktus 516','kaktus 524','kaktus 538','divi 549','kaktus 558','kaktus 571']},
+{n:'Piratskeppet',th:11,part:'Båten',w:90,u:39,d:3,q:{n:'guldmynt',s:'mynt',need:4},bk:[[6,1,79,25,'#6b4529']],mur:['#c98b4b','#8a5a33'],o:`
+ put i 1 1
+ port 4 1 8 3 d
+ blk 6 79 25
+ room 7 3 77 5
+ put B 14 3; put P 20 3 21; put y 23 3 22; put y 26 3 22; gate 29 3 21 7; gate 32 3 22 7
+ lock 38 3 7
+ water 42 2 7; water 42 1 7; put M 45 2 0 1.8
+ stars 43 5 5
+ put q 53 3
+ put y 57 3 23; gate 61 3 23 7; gate 65 3 24 7; put z 71 3 24
+ put g 78 3
+ port 82 3 8 11 d
+ room 7 11 69 5
+ put y 12 11 25; water 15 10 9; water 15 9 9; bro 15 9 10 25; gate 24 11 26 15
+ stars 16 12 3
+ put z 30 11 26; put j 35 11 25
+ put g 40 11
+ lock 45 11 15
+ put c 48 11
+ put S 52 11; put P 59 11 27; put y 62 11 28; gate 65 11 27 15; gate 68 11 28 15
+ put q 72 11
+ port 74 11 8 19 d
+ room 7 19 74 5
+ put X 13 19; put X 16 19; rwall 20 19 23
+ lock 26 19 23
+ put y 30 19 29; water 33 18 9; water 33 17 9; bro 33 9 18 29; gate 42 19 30 23
+ stars 34 20 3
+ put j 48 19 30; put z 53 19 29
+ put q 55 19
+ put y 59 19 31; gate 63 19 31 23; gate 67 19 32 23; put z 73 19 32
+ put c 77 19
+ port 79 19 14 26 d
+ put i 16 26; plat 19 3 28; plat 23 3 30; put V 29 30 0; plat 32 5 32; put U 38 26 0 9; plat 40 4 34; put w 41 36; stars 32 33 4; plat 45 5 32; stars 45 33 4
+ put q 34 33
+ put c 42 35
+ put F 79 26`,
+ tips:["Ett gammalt piratskepp på stranden! Leta igenom däcken och klättra upp i masten.", "Nu är du uppe på taket! Klättra, åk hiss och låt fläkten blåsa upp dig."],
+ lk:[{t:'stava',o:'PIRAT',b:'pirat'},{t:'pack',w:5,h:4,p:['##./.##','###','#/#/#','##/##','##/#.','#/#','#']},{t:'las',o:'Piraten har en lapp för ena ögat.',b:["pirat", "uggla", "katt"],r:0}],dc:['palm 2']},
+{n:'Vulkanen',th:12,part:'Facklorna',w:245,u:13,d:29,q:{n:'lavastenar',s:'lava',need:5},grotta:['#4a2420','#6b332a','#3a1a18'],o:`
+ put i 3 1
+ blk 9 3 2; blk 12 3 4; blk 15 3 2; stars 12 5 3; put w 16 4
+ lock 23 1
+ put g 29 1
+ port 33 1 33 -7 g
+ room 31 -7 75 5
+ put y 38 -7 21; water 41 -8 9; water 41 -9 9; bro 41 9 -8 21; gate 50 -7 22 -3
+ stars 42 -6 3
+ put j 56 -7 22; put z 61 -7 21
+ water 64 -8 7; water 64 -9 7; put M 67 -8 0 1.8
+ stars 65 -5 5
+ put q 75 -7
+ lock 78 -7 -3
+ put y 84 -7 23; gate 88 -7 23 -3; gate 92 -7 24 -3; put z 98 -7 24
+ put c 102 -7
+ port 104 -7 33 -16 g
+ room 31 -16 80 5
+ put B 40 -16; put P 46 -16 25; put y 49 -16 26; put y 52 -16 26; gate 55 -16 25 -12; gate 58 -16 26 -12
+ put X 64 -16; put X 67 -16; rwall 71 -16 -12
+ put q 75 -16
+ lock 78 -16 -12
+ put y 82 -16 27; water 85 -17 9; water 85 -18 9; bro 85 9 -17 27; gate 94 -16 28 -12
+ stars 86 -15 3
+ put z 100 -16 28; put j 105 -16 27
+ put c 107 -16
+ port 109 -16 33 -25 g
+ room 31 -25 99 5
+ put y 40 -25 29; gate 44 -25 29 -21; gate 48 -25 30 -21; put z 54 -25 30
+ sim 60 -26 9 3
+ stars 61 -27 4
+ put q 64 -28
+ put S 76 -25; put P 83 -25 31; put y 86 -25 32; gate 89 -25 31 -21; gate 92 -25 32 -21
+ lock 98 -25 -21
+ put B 104 -25; put P 110 -25 33; put y 113 -25 34; put y 116 -25 34; gate 119 -25 33 -21; gate 122 -25 34 -21
+ put q 126 -25
+ port 128 -25 132 1 g; blk 36 93 9
+ put A 136 1
+ put R 146 1; pit 147 8; stars 149 5 4; put R 156 1 0 -1
+ put R 167 1; plat 171 9 4; stars 172 5 4; put R 178 5; plat 182 9 8; stars 183 9 3
+ put c 188 9
+ put y 199 1 35; gate 204 1 35; gate 209 1 36; put z 214 1 36
+ pol 220 1
+ put U 224 1 0 6.4; plat 226 4 5; plat 231 3 7; stars 226 6 3
+ put q 232 8
+ put F 240 1`,
+ tips:["Vulkanen muttrar lite, men den sover. Inuti finns varma grottor!"],
+ lk:[{t:'stava',o:'VULKAN',b:'vulkan'},{t:'cans',c:[9,5,2],s:[9,0,0],g:6},{t:'las',o:'Ur vulkanen kommer rök.',b:["house", "vulkan", "palm", "hydda"],r:1},{t:'push',m:['########','#......#','#.bb.L.#','#.#x#b.#','#..x.x.#','########']}],dc:['palm 3','bush 240']},
+{n:'Djungeln',th:12,part:'Hängmattan',w:452,u:13,d:16,q:{n:'fjädrar',s:'fjader',need:5},o:`
+ put i 3 1
+ plat 9 3 2; plat 13 3 4; plat 17 3 6; plat 21 4 8; stars 13 5 3; stars 17 7 3
+ put q 23 9
+ put g 31 1
+ put S 38 1; put h 43 1; blk 45 4 4; blk 49 1 2; stars 45 5 4
+ put y 54 1 21; pit 57 9; bro 57 9 0 21; gate 66 1 22
+ stars 58 2 3
+ put j 72 1 22; put z 77 1 21
+ lock 81 1
+ put T 86 1; blk 88 4 5; blk 92 1 3; blk 93 1 1; plat 91 3 7; stars 88 6 3
+ put c 92 8
+ pit 97 15; put M 100 0 0; put M 105 0 0; put M 109 0 1; stars 99 2 10
+ put w 105 4
+ plat 118 3 2; plat 122 3 4; plat 126 3 6; plat 130 4 8; stars 122 5 3; stars 126 7 3
+ put q 132 9
+ plat 137 3 5; put j 138 6 23; pit 141 7; bro 141 7 0 23; stars 142 1 5
+ put y 153 1 24; gate 157 1 24; gate 161 1 25; put z 167 1 25
+ port 172 1 172 -7 g; room 171 -7 76 5; blk 175 68 8; port 245 -7 245 1 g
+ put S 178 -7; put P 185 -7 26; put y 188 -7 27; gate 191 -7 26 -3; gate 194 -7 27 -3
+ sim 200 -8 9 6
+ stars 201 -10 4
+ put q 204 -13
+ lock 215 -7 -3
+ put B 221 -7; put P 227 -7 28; put y 230 -7 29; put y 233 -7 29; gate 236 -7 28 -3; gate 239 -7 29 -3
+ put c 243 -7
+ put U 249 1 0 6.4; plat 251 4 5; plat 256 3 7; stars 251 6 3
+ put q 257 8
+ put X 263 1; put X 266 1; rwall 270 1 8
+ lock 276 1
+ sim 281 0 16 9
+ stars 282 -2 4
+ put c 289 -8
+ put A 302 1
+ put y 308 1 30; gate 313 1 30; gate 318 1 31; put z 323 1 31
+ put R 335 1; pit 336 8; stars 338 5 4; put R 345 1 0 -1
+ blk 350 7 2; blk 357 8 4; hal 359 5 2 2; blk 365 3 2
+ pol 373 1
+ put y 377 1 32; pit 380 9; bro 380 9 0 32; gate 389 1 33
+ stars 381 2 3
+ put z 395 1 33; put j 400 1 32
+ blk 404 3 2; blk 407 3 4; blk 410 3 2; stars 407 5 3; put w 411 4
+ put B 419 1; put P 425 1 34; put y 428 1 35; put y 431 1 35; gate 434 1 34; gate 437 1 35
+ put q 441 1
+ put F 447 1`,
+ tips:["Djungeln är tät och full av ljud. Papegojorna har tappat sina fjädrar."],
+ lk:[{t:'las',o:'Papegojan kan härma dig.',b:["papegoja", "goose", "duck", "flamingo"],r:0},{t:'lamps',w:4,h:4,p:[1,4,7,10,13]},{t:'stava',o:'PAPEGOJA',b:'papegoja'}],dc:['palm 5','palm 15','palm 25','palm 35','hydda 52','hydda 68','hydda 83','flower 114','hydda 122','bush 133','hydda 150','flower 163','flower 247','palm 258','bush 272','palm 283','hydda 297','hydda 306','palm 316','palm 329','palm 346','hydda 370','palm 391','bush 415','bush 425','bush 439']},
+{n:'Sjunkna staden',th:11,part:'Trummorna',w:458,u:13,d:17,q:{n:'guldmynt',s:'mynt',need:6},hav:1,o:`
+ put i 3 1
+ sim 9 0 30 10
+ box 14 -9 2 6
+ stars 11 -2 2
+ box 24 -9 2 7
+ stars 21 -3 2
+ box 34 -9 2 6
+ stars 31 -4 2
+ put q 20 -9
+ put y 44 1 21; pit 47 9; bro 47 9 0 21; gate 56 1 22
+ stars 48 2 3
+ put j 62 1 22; put z 67 1 21
+ lock 71 1
+ sim 76 0 44 10
+ box 81 -9 2 6
+ stars 78 -2 2
+ box 91 -9 2 7
+ stars 88 -3 2
+ box 101 -9 2 6
+ stars 98 -4 2
+ box 111 -9 2 7
+ stars 108 -2 2
+ put q 97 -9
+ put g 127 1
+ put T 132 1; blk 134 4 5; blk 138 1 3; blk 139 1 1; plat 137 3 7; stars 134 6 3
+ put c 138 8
+ put y 145 1 23; gate 149 1 23; gate 153 1 24; put z 159 1 24
+ port 164 1 164 -7 g; room 163 -7 68 5; blk 167 60 8; port 229 -7 229 1 g
+ sim 169 -8 9 7
+ stars 170 -10 4
+ put q 173 -14
+ put B 185 -7; put P 191 -7 25; put y 194 -7 26; put y 197 -7 26; gate 200 -7 25 -3; gate 203 -7 26 -3
+ sim 209 -8 9 7
+ stars 210 -10 4
+ put c 213 -14
+ lock 224 -7 -3
+ put q 227 -7
+ pit 233 15; put M 236 0 0; put M 241 0 0; put M 245 0 1; stars 235 2 10
+ put w 241 4
+ put A 253 1
+ put y 259 1 27; gate 264 1 27; gate 269 1 28; put z 274 1 28
+ put R 286 1; plat 290 9 4; stars 291 5 4; put R 297 5; plat 301 9 8; stars 302 9 3
+ pol 316 1
+ lock 321 1
+ sim 326 0 46 10
+ box 331 -9 2 6
+ stars 328 -2 2
+ box 341 -9 2 7
+ stars 338 -3 2
+ box 351 -9 2 6
+ stars 348 -4 2
+ box 361 -9 2 7
+ stars 358 -2 2
+ put q 347 -9
+ put y 377 1 29; pit 380 9; bro 380 9 0 29; gate 389 1 30
+ stars 381 2 3
+ put z 395 1 30; put j 400 1 29
+ put S 405 1; put P 412 1 31; put y 415 1 32; gate 418 1 31; gate 421 1 32
+ sim 427 0 16 9
+ stars 428 -2 4
+ put c 435 -8
+ put q 447 1
+ put F 453 1`,
+ tips:["Långt ner i havet finns en gammal stad. Ta ett djupt andetag och dyk!"],
+ lk:[{t:'par',n:'Hela ord',s:'Sätt ihop två ord till ett nytt ord.',p:[["dyk", "mask"], ["sjö", "häst"], ["bad", "boll"], ["sim", "fötter"]]},{t:'stava',o:'KISTA',b:'chest'},{t:'order',h:['a','v','g','c'],c:[['Ankan står inte längst till vänster.',o=>px(o,'a')!=0],['{collie} står precis till vänster om {valp}.',o=>px(o,'v')-px(o,'c')==1],['Gåsen står längst till höger.',o=>px(o,'g')==3],['Ankan står precis till vänster om Gåsen.',o=>px(o,'a')==2]]}],dc:['palm 5','kaktus 17','palm 28','flamingo 36','divi 58','palm 73','divi 83','hydda 95','divi 107','palm 115','flamingo 125','divi 142','divi 151','parasoll 161','parasoll 250','kaktus 266','palm 276','divi 285','hydda 295','palm 303','hydda 311','hydda 328','kaktus 339','palm 348','flamingo 358','kaktus 369','flamingo 377','kaktus 391','kaktus 401','palm 410','palm 423','flamingo 432','hydda 440']},
+{n:'Fyren',th:11,part:'Ljusslingan',w:92,u:55,d:3,q:{n:'glödlampor',s:'glodlampa',need:4},bk:[[6,1,81,41,'#b8463c']],mur:['#e84a4a','#f1e8da'],o:`
+ put i 1 1
+ port 4 1 8 3 d
+ blk 6 81 41
+ room 7 3 70 5
+ put y 12 3 21; water 15 2 9; water 15 1 9; bro 15 9 2 21; gate 24 3 22 7
+ stars 16 4 3
+ put z 30 3 22; put j 35 3 21
+ put g 40 3
+ lock 45 3 7
+ put B 51 3; put P 57 3 23; put y 60 3 24; put y 63 3 24; gate 66 3 23 7; gate 69 3 24 7
+ put q 73 3
+ port 75 3 8 11 d
+ room 7 11 69 5
+ put S 14 11; put P 21 11 25; put y 24 11 26; gate 27 11 25 15; gate 30 11 26 15
+ lock 36 11 15
+ put y 42 11 27; gate 46 11 27 15; gate 50 11 28 15; put z 56 11 28
+ put c 60 11
+ water 62 10 7; water 62 9 7; put M 65 10 0 1.8
+ stars 63 13 5
+ port 74 11 8 19 d
+ room 7 19 73 5
+ put X 13 19; put X 16 19; rwall 20 19 23
+ put y 25 19 29; water 28 18 9; water 28 17 9; bro 28 9 18 29; gate 37 19 30 23
+ stars 29 20 3
+ put j 43 19 30; put z 48 19 29
+ lock 52 19 23
+ put y 58 19 31; gate 62 19 31 23; gate 66 19 32 23; put z 72 19 32
+ put q 76 19
+ port 78 19 8 27 d
+ room 7 27 79 5
+ put B 14 27; put P 20 27 33; put y 23 27 34; put y 26 27 34; gate 29 27 33 31; gate 32 27 34 31
+ water 37 26 7; water 37 25 7; put M 40 26 0 1.8
+ stars 38 29 5
+ lock 50 27 31
+ put S 56 27; put P 63 27 35; put y 66 27 36; gate 69 27 35 31; gate 72 27 36 31
+ put c 76 27
+ put g 80 27
+ port 84 27 8 35 d
+ room 7 35 73 5
+ put y 12 35 37; water 15 34 9; water 15 33 9; bro 15 9 34 37; gate 24 35 38 39
+ stars 16 36 3
+ put j 30 35 38; put z 35 35 37
+ put y 40 35 39; gate 44 35 39 39; gate 48 35 40 39; put z 54 35 40
+ lock 60 35 39
+ put X 65 35; put X 68 35; bwall 72 35 39
+ put q 76 35
+ port 78 35 14 42 d
+ put i 16 42; plat 19 3 44; plat 23 3 46; put V 29 46 0; plat 32 5 48; put U 38 42 0 9; plat 40 4 50; put w 41 52; stars 32 49 4; plat 45 5 48; stars 45 49 4
+ put q 34 49
+ put c 42 51
+ put F 81 42`,
+ tips:["Fyren har slocknat! Klättra ända upp och tänd den, så hittar båtarna hem.", "Nu är du uppe på taket! Klättra, åk hiss och låt fläkten blåsa upp dig."],
+ lk:[{t:'stava',o:'BÅT',b:'bat'},{t:'lamps',w:4,h:4,p:[0,1,6,9,14,15]},{t:'las',o:'Fyren lyser så att båtarna hittar hem.',b:["house", "fyr", "hydda", "barn"],r:1},{t:'par',n:'Rim',s:'Vilka ord rimmar?',p:[["fyr", "styr"], ["våg", "tåg"], ["sol", "stol"], ["vind", "kind"]]},{t:'pipe',w:6,h:4,p:'00 10 11 01 02 03 13 12 22 21 20 30 40 41 31 32 33 43 53'}],dc:['palm 2']},
+{n:'Karnevalen',th:11,part:'Tårtan',w:590,u:13,d:17,q:{n:'paket',s:'gift',need:6},hav:1,o:`
+ put i 3 1
+ put y 8 1 21; pit 11 9; bro 11 9 0 21; gate 20 1 22
+ stars 12 2 3
+ put z 26 1 22; put j 31 1 21
+ put T 35 1; blk 37 4 5; blk 41 1 3; blk 42 1 1; plat 40 3 7; stars 37 6 3
+ put q 41 8
+ lock 47 1
+ put B 53 1; put P 59 1 23; put y 62 1 24; put y 65 1 24; gate 68 1 23; gate 71 1 24
+ sim 77 0 30 10
+ box 82 -9 2 6
+ stars 79 -2 2
+ box 92 -9 2 7
+ stars 89 -3 2
+ box 102 -9 2 6
+ stars 99 -4 2
+ put c 88 -9
+ put g 114 1
+ put U 118 1 0 6.4; plat 120 4 5; plat 125 3 7; stars 120 6 3
+ put q 126 8
+ put A 131 1
+ put y 137 1 25; gate 142 1 25; gate 147 1 26; put z 152 1 26
+ put R 164 1; plat 168 9 4; stars 169 5 4; put R 175 5; plat 179 9 8; stars 180 9 3
+ put q 185 9
+ put R 200 1; blk 206 15 4; hal 212 5 1 3; put w 216 6; stars 207 5 4
+ put c 219 5
+ put R 233 1; pit 234 8; stars 236 5 4; put R 243 1 0 -1
+ gate 255 1 27; put z 259 1 27
+ pol 263 1
+ lock 268 1
+ put y 274 1 28; gate 278 1 28; gate 282 1 29; put z 288 1 29
+ pit 293 15; put M 296 0 0; put M 301 0 0; put M 305 0 1; stars 295 2 10
+ put w 301 4
+ blk 312 1 1; bar 314 6 2; bar 314 6 3; blk 320 1 3; blk 321 1 1; put k 319 1; stars 314 4 6; door 326
+ port 330 1 330 -7 g; room 329 -7 92 5; blk 333 84 8; port 419 -7 419 1 g
+ put X 335 -7; put X 338 -7; bwall 342 -7 -3
+ sim 348 -8 9 7
+ stars 349 -10 4
+ put q 352 -14
+ put y 362 -7 30; water 365 -8 9; water 365 -9 9; bro 365 9 -8 30; gate 374 -7 31 -3
+ stars 366 -6 3
+ put j 380 -7 31; put z 385 -7 30
+ lock 389 -7 -3
+ put B 395 -7; put P 401 -7 32; put y 404 -7 33; put y 407 -7 33; gate 410 -7 32 -3; gate 413 -7 33 -3
+ put c 417 -7
+ put S 425 1; put P 432 1 34; put y 435 1 35; gate 438 1 34; gate 441 1 35
+ sim 447 0 16 9
+ stars 448 -2 4
+ put q 455 -8
+ lock 469 1
+ put A 473 1
+ blk 477 7 2; blk 484 8 4; hal 486 5 2 2; blk 492 3 2
+ put R 506 1; pit 507 8; stars 509 5 4; put R 516 1 0 -1
+ hal 522 1 4 3
+ pol 531 1
+ put y 535 1 36; pit 538 9; bro 538 9 0 36; gate 547 1 37
+ stars 539 2 3
+ put j 553 1 37; put z 558 1 36
+ plat 562 3 2; plat 566 3 4; plat 570 3 6; plat 574 4 8; stars 566 5 3; stars 570 7 3
+ put q 576 9
+ put F 585 1`,
+ tips:["Karneval! Hela ön firar. Hitta sex paket till strandfesten. Nu gäller allt du har lärt dig."],
+ lk:[{t:'stava',o:'TRUMMA',b:'trumma'},{t:'scale',l:26,w:[12,10,9,7,5,4]},{t:'las',o:'Lana dansar med sina vänner på stranden.',b:["lana", "pirat", "spok", "katt"],r:0},{t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[["glad", "ledsen"], ["början", "slut"], ["tom", "full"], ["hej", "hejdå"]]}],dc:['palm 5','flamingo 22','hydda 33','parasoll 45','flamingo 54','parasoll 65','hydda 79','palm 92','flamingo 101','talt 109','palm 118','hydda 127','palm 144','flamingo 156','flamingo 167','palm 177','talt 190','flamingo 223','palm 231','flamingo 244','palm 257','talt 266','palm 280','flamingo 290','parasoll 315','parasoll 328','palm 421','hydda 431','flamingo 443','hydda 452','flamingo 463','parasoll 473','palm 497','talt 517','parasoll 529','hydda 549','flamingo 561','talt 574']});
+/* ================= LJUDEFFEKTER =================
+ Mjukt trä. Bara Web Audio, inga ljudfiler.
+ Tar samma toner (Hz) som tone() alltid fått och gör dem lägre, rundare och i D-dur som gårdens melodi.
+ klockan.html har en egen kopia av samma block: ändra på båda ställena. */
+const LJUD=(()=>{
+ const PENTA=[2,4,6,9,11],steg=i=>12*Math.floor(i/5)+PENTA[(i%5+5)%5]; /* D E F# A B */
+ const narmast=m=>{let b=15;for(let i=16;i<45;i++)if(Math.abs(steg(i)-m)<Math.abs(steg(b)-m))b=i;return b};
+ /* 90-1700 Hz trycks ihop till ungefär 165-740 Hz. Toner som går upp går fortfarande upp */
+ const noter=fs=>{let ff=0,fi=0;return fs.map((f,n)=>{let i=narmast(Math.max(54,67+(69+12*Math.log2(f/440)-72)*.6));
+  if(n){if(f>ff&&i<=fi)i=fi+1;if(f<ff&&i>=fi)i=fi-1;if(f==ff)i=fi}ff=f;fi=i;return 440*2**((steg(i)-69)/12)})};
+ /* [gånger grundtonen, styrka, längd i s] */
+ const DEL=[[1,1,.42],[2,.1,.16],[3.93,.02,.04]],V=.105,A=.015;let ut,utAc;
+ const buss=ac=>{if(utAc==ac)return ut;const i=ac.createGain(),f=ac.createBiquadFilter(),d=ac.createDelay(.5),e=ac.createGain();
+  f.type='lowpass';f.frequency.value=1100;f.Q.value=.5;d.delayTime.value=.16;e.gain.value=.14;
+  i.connect(f).connect(ac.destination);f.connect(d).connect(e).connect(ac.destination);utAc=ac;return ut=i};
+ const spela=(ac,fs)=>{const u=buss(ac),t0=ac.currentTime+.005;noter(fs).forEach((f,n)=>{const t=t0+n*.1,v=V*(n?.9:1);
+  for(const [x,s,l] of DEL){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*x;
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*s,t+A);g.gain.exponentialRampToValueAtTime(.0001,t+A+l);
+   o.connect(g).connect(u);o.start(t);o.stop(t+A+l+.02)}})};
+ return{spela,noter}})();
 
 /* ================= SPARAT ================= */
 let S={done:{},best:{},kc:{},look:{hair:'#3a2620',top:'#ff6b5e',legs:'#3d5a9e',st:0},valp:'Hera',collie:'Ikaros',own:null,med:{},snd:true,ch:{},hl:0},view={s:'map'};
@@ -950,7 +1962,7 @@ const mig=()=>{S.med=S.med||{};if(S.valp=='Valpen')S.valp='Hera';if(S.collie=='C
  S.g3={done:{},best:{},ch:{},sett:0,...S.g3};S.bygg=S.bygg||{};S.upp=S.upp||{};S.fam={pap:{hair:'#3a2620',top:'#3f6fd0',beard:1,...S.fam?.pap},mam:{hair:'#7a4a2b',top:'#8f62cc',...S.fam?.mam}}};mig();
 const save=()=>{try{localStorage.setItem('lana1',JSON.stringify(S))}catch(e){}},nm=t=>t.replaceAll('{valp}',S.valp||'Hera').replaceAll('{collie}',S.collie||'Ikaros');
 const starSum=()=>[S.best,S.g3.best].reduce((q,o)=>q+Object.values(o).reduce((a,b)=>a+b,0),0),bits=n=>(n&1)+(n>>1&1)+(n>>2&1),chSum=()=>[S.ch,S.g3.ch].reduce((q,o)=>q+Object.values(o).reduce((a,b)=>a+bits(b),0),0);
-let ac;const tone=(...n)=>{if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.085;o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+let ac;const tone=(...n)=>{if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();LJUD.spela(ac,n)}catch(e){}};
 const speak=(t,force)=>{if(!S.snd&&!force)return;try{const y=window.speechSynthesis;y.cancel();const u=new SpeechSynthesisUtterance(t),v=y.getVoices().find(v=>/^sv/i.test(v.lang));u.lang='sv-SE';if(v)u.voice=v;else if(y.getVoices().length)return;u.rate=.95;y.speak(u)}catch(e){}};
 const click=()=>tone(520);
 
@@ -975,13 +1987,13 @@ function lana(c,o={}){const {ph=0,air=0,push=0,t=0}=o,k=S.look,run=o.run?1:0,s=M
  {const q=o.hat??k.hat;if(q)hat(c,q)}ci(c,4,-49,3,'#ff9b8a88');c.strokeStyle='#8c3a3a';c.lineWidth=1.800;c.beginPath();c.arc(10,-50,3.500,.3,1.900);c.stroke();
  c.save();c.translate(1,-39);c.rotate(push?-1.400:air?2.400:s*.9);ln(c,0,0,0,13,7.500,k.top);ci(c,0,17,4.200,skin);c.restore();c.restore()}
 /* Labradoodlevalp ca 34 hög */
-function puppy(c,{ph=0,run=0,t=0,key=0}={}){const s=Math.sin(ph*9)*run,a='#e3a766',b='#f1c288',d='#c98a4a';c.save();c.translate(0,-Math.abs(Math.cos(ph*9))*3*run);
+function puppy(c,{ph=0,run=0,t=0,key=0,fint=heraFint()}={}){const s=Math.sin(ph*9)*run,a='#e3a766',b='#f1c288',d='#c98a4a';c.save();c.translate(0,-Math.abs(Math.cos(ph*9))*3*run);
  for(const [x,q,f] of[[-9,-s,d],[8,s,d],[-12,s,a],[5,-s,a]]){c.save();c.translate(x,-12);c.rotate(q*.7);ln(c,0,0,0,9,6.500,f);c.restore()}
  c.save();c.translate(-15,-20);c.rotate(Math.sin(t*.45)*.4-.5);ln(c,0,0,-8,-6,6,a);ci(c,-9,-7,4.500,b);c.restore();
  for(const [x,y,r] of[[-12,-17,8],[-4,-20,8.500],[5,-19,8.500],[0,-14,8],[-8,-12,7]])ci(c,x,y,r,a);for(const [x,y,r] of[[-11,-21,4],[-3,-24,4.500],[5,-23,4]])ci(c,x,y,r,b);
  ci(c,14,-29,10,a);for(const [x,y,r] of[[9,-37,5],[15,-39,5.500],[20,-35,4.500]])ci(c,x,y,r,b);ci(c,20,-26,6,b);
  pth(c,'M8-35Q0-34 2-22Q6-17 11-22Q12-30 11-34Z',d);ci(c,25,-28,2.700,'#2a2140');ci(c,17.500,-31,2.300,'#2a2140');ci(c,18.200,-32,.9,'#fff');
- pth(c,'M19-22Q22-20 24-22L23-16Q20-14 19-17Z','#ff7f8f');pth(c,'M6-22Q12-17 18-20L17-17Q11-14 5-19Z','#3f8fd0');if(key)c.drawImage(SPR.key,18,-28,20,20);c.restore()}
+ pth(c,'M19-22Q22-20 24-22L23-16Q20-14 19-17Z','#ff7f8f');pth(c,'M6-22Q12-17 18-20L17-17Q11-14 5-19Z','#3f8fd0');if(fint!=null)FINT[fint][1](c);if(key)c.drawImage(SPR.key,18,-28,20,20);c.restore()}
 /* Gammal border collie ca 46 hög, grå nos */
 function collie(c,{ph=0,run=0,t=0}={}){const s=Math.sin(ph*7)*run,k='#2b2a36',w='#fbf8f2';c.save();c.translate(0,-Math.abs(Math.cos(ph*7))*2*run);
  for(const [x,q,f] of[[-14,-s,'#1d1c26'],[11,s,'#d9d4cc'],[-18,s,k],[8,-s,w]]){c.save();c.translate(x,-18);c.rotate(q*.6);ln(c,0,0,0,14,6.500,f);ln(c,0,11,1,15,6.500,w);c.restore()}
@@ -1025,36 +2037,140 @@ function hat(c,h){if(h=='gk'){pth(c,'M-14-66L-19-92L-7-80L1-99L9-80L21-92L17-66Q
  if(h=='sk'){pth(c,'M-25-65Q0-58 29-66Q22-56 0-56Q-22-56-25-65Z','#8f5a2e');pth(c,'M-13-64Q-13-84-3-82Q3-78 8-82Q17-82 16-65Q0-60-13-64Z','#a5703d');pth(c,'M-13-69Q2-63 16-70V-65Q0-60-13-64Z','#e84a4a')}
  if(h=='kro'){pth(c,'M-12-69L-15-88L-6-79L1-91L8-79L17-88L15-69Q0-64-12-69Z','#ffcb3d');ci(c,1,-74,3,'#e84a4a');ci(c,-8,-73,2.2,'#3f8fd0');ci(c,10,-73,2.2,'#3f8fd0')}
  if(h=='en'){pth(c,'M4-72L16-98L14-70Z','#ffe28a');ln(c,8,-78,14,-80,2,'#ff9ad0');ln(c,10,-85,15,-87,2,'#8fd6ee');['#ff7fa3','#ffcb3d','#8fd6ee'].forEach((k,i)=>ci(c,-6-i*5,-73+i*5,6,k))}}
+/* ================= DET HERA HAR PÅ SIG =================
+   Vinns i friseringen i klockan.html och sparas där (stallklockan1: fint = vald sak, vunna = antal vunna). Spelet läser det
+   och ändrar bara fint, från sidan Figurer. FINT och rosett kopieras till klockan.html av klockan/figurer.js. */
+const FINT=[['Röd rosett',c=>rosett(c,'#e84a4a')],['Blå rosett',c=>rosett(c,'#3f8fd0')],
+ ['Blomma',c=>{for(let i=0;i<6;i++)ci(c,11+Math.cos(i*1.047)*3.4,-40+Math.sin(i*1.047)*3.4,2.4,'#ff7fb0');ci(c,11,-40,2.4,'#ffcb3d')}],
+ ['Halsduk',c=>{pth(c,'M5-23Q12-17 20-20L19-15Q12-12 5-18Z','#4fae57');pth(c,'M8-17L15-15L11-4L5-6Z','#4fae57');pth(c,'M6.500-10L12.800-8.500L12-6L5.800-7.800Z','#fff8')}],
+ ['Solglasögon',c=>{ln(c,8,-32,24,-31,1.4,'#2a2140');c.fillStyle='#2a2140';c.beginPath();c.roundRect(12.500,-35,8,7,2.500);c.fill();c.beginPath();c.roundRect(21.500,-34,4,5.500,1.800);c.fill();ln(c,14.500,-33,16.500,-31,1,'#fff8')}],
+ ['Kalashatt',c=>{pth(c,'M7-42L22-42L15-60Z','#8f62cc');ci(c,15,-60,2.6,'#ffcb3d');ci(c,12,-46,1.3,'#fff');ci(c,17,-46,1.3,'#fff');ci(c,15,-51,1.3,'#fff')}],
+ ['Krona',c=>{pth(c,'M6-41L4-54L10-48L14.500-56L19-48L25-54L23-41Z','#ffcb3d');ci(c,14.500,-45,1.700,'#e84a4a');ci(c,9.500,-44.500,1.200,'#3f8fd0');ci(c,19.500,-44.500,1.200,'#3f8fd0')}]];
+const rosett=(c,f)=>{pth(c,'M10-41Q1-49 0-42Q0-34 10-39ZM10-41Q19-49 20-42Q20-34 10-39Z',f);ci(c,10,-40,2.300,f);ci(c,10,-40,2.300,'#0002')};
+const klkLas=()=>{try{return JSON.parse(localStorage.getItem('stallklockan1'))||{}}catch(e){return{}}},fintOk=i=>Number.isInteger(i)&&FINT[i]?i:null;
+let hFint=fintOk(klkLas().fint);const heraFint=()=>hFint,fintVunna=()=>{const o=klkLas();return Math.min(FINT.length,o.vunna??(fintOk(o.fint)==null?0:Math.max(3+(o.oppen||1)-1,o.fint+1)))};
+const setFint=i=>{hFint=fintOk(i);try{localStorage.setItem('stallklockan1',JSON.stringify({...klkLas(),fint:hFint}))}catch(e){}};
+/* samma saker i 3D. p = det som sakerna sitter på, R = huvudets radie, bak = 1 om nosen pekar åt -z */
+const fint3=(T3,mat,p,R,bak=0,y0=0)=>{const i=heraFint();if(i==null)return;const g=new T3.Group();g.scale.setScalar(R);g.position.y=y0;if(bak)g.rotation.y=Math.PI;p.add(g);
+ const G={b:new T3.SphereGeometry(1,12,9),c:new T3.ConeGeometry(1,1,12),y:new T3.CylinderGeometry(1,1,1,14)},m=(t,c,x,y,z,a,b=a,d=a)=>{const q=new T3.Mesh(G[t],mat(c));q.position.set(x,y,z);q.scale.set(a,b,d);q.castShadow=true;g.add(q);return q};
+ if(i<2){const f=['#e84a4a','#3f8fd0'][i];for(const s of[-1,1])m('b',f,s*.5,1.45,.25,.46,.34,.22).rotation.z=s*.35;m('b',f,0,1.4,.3,.2)}
+ else if(i==2){for(let a=0;a<6;a++)m('b','#ff7fb0',.45+Math.cos(a*1.047)*.3,1.25+Math.sin(a*1.047)*.3,.65,.2,.2,.12);m('b','#ffcb3d',.45,1.25,.72,.2)}
+ else if(i==3){m('y','#4fae57',0,-.85,-.05,.95,.4,.95);m('b','#4fae57',.3,-1.35,.85,.28,.5,.14)}
+ else if(i==4){for(const s of[-1,1])m('b','#2a2140',s*.45,.24,.95,.36,.3,.16);m('b','#2a2140',0,.3,1.02,.22,.07,.08)}
+ else if(i==5){m('c','#8f62cc',0,1.95,0,.6,1.5,.6);m('b','#ffcb3d',0,2.7,0,.2);for(const[x,y]of[[.2,1.7],[-.25,1.5],[.02,2.1]])m('b','#fff',x,y,.5-(y-1.4)*.35,.08)}
+ else{m('y','#ffcb3d',0,1.4,0,.7,.4,.7);for(let a=0;a<6;a++)m('c','#ffcb3d',Math.sin(a*1.047)*.6,1.8,Math.cos(a*1.047)*.6,.18,.5,.18);m('b','#e84a4a',0,1.4,.7,.12)}};
+/* ================= VÄRLD 3 OCH 4: natten och öarna =================
+ Teman: 9 nattskogen, 10 spökslottet, 11 stranden, 12 djungeln. TX[th] säger vad som ritas annorlunda i world(). */
+TH.push(['#141a45','#4a4f8f','#232a5c','#1a2049','#3f7f6a','#3a2f4d'],['#1d1440','#6b4a86','#33245c','#241a47','#6f6a92','#3b3450'],['#4cc4f0','#d9fbff','#f0dc9a','#e2c274','#f7dfa0','#cfa368'],['#5fd0d8','#eafff0','#6cc487','#3f9a68','#58bf5b','#8a5c3a']);
+const SV={
+ stjarnskott:`<path d="M4 92Q30 60 56 44L64 56Q36 70 4 92Z" fill="#8fd6ee"/><path d="M14 72Q36 48 54 38M26 92Q50 74 68 62" stroke="#c9f6fa" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M68 8L74 26L94 26L79 38L85 58L68 46L51 58L57 38L42 26L62 26Z" fill="#c9f6fa" stroke="#4fb8c9" stroke-width="3"/>`,
+ uggla:`<path d="M22 24L18 8L36 16H64L82 8L78 24Q88 60 74 84Q50 98 26 84Q12 60 22 24Z" fill="#8f6a45"/><path d="M34 50Q50 40 66 50Q70 80 50 88Q30 80 34 50Z" fill="#e3c79a"/><circle cx="36" cy="34" r="13" fill="#fff6d0"/><circle cx="64" cy="34" r="13" fill="#fff6d0"/><circle cx="37" cy="35" r="6" fill="#2a2140"/><circle cx="63" cy="35" r="6" fill="#2a2140"/><path d="M45 44H55L50 54Z" fill="#ff8f3d"/><path d="M38 88v7M46 90v7M54 90v7M62 88v7" stroke="#ff8f3d" stroke-width="4" stroke-linecap="round"/>`,
+ fladdermus:`<path d="M50 40Q66 22 96 26Q86 38 86 58Q74 52 68 62Q60 58 50 74Q40 58 32 62Q26 52 14 58Q14 38 4 26Q34 22 50 40Z" fill="#4a3a86"/><ellipse cx="50" cy="50" rx="13" ry="18" fill="#5d4aa3"/><path d="M39 38L38 20L48 32ZM61 38L62 20L52 32Z" fill="#5d4aa3"/><circle cx="45" cy="43" r="4" fill="#ffe27a"/><circle cx="55" cy="43" r="4" fill="#ffe27a"/><path d="M46 53h8l-2 5-2-3-2 3z" fill="#fff"/>`,
+ fjader:`<path d="M24 92Q30 60 52 34Q66 16 84 10Q86 34 70 54Q54 74 34 80Z" fill="#7fc8e8"/><path d="M22 94Q40 56 80 14" stroke="#fff" stroke-width="4" fill="none"/><path d="M52 34Q50 48 56 66M66 22Q64 36 70 52" stroke="#4f9fc4" stroke-width="3" fill="none"/>`,
+ tandsticka:`<rect x="16" y="36" width="68" height="46" rx="5" fill="#e84a4a"/><rect x="24" y="46" width="52" height="24" fill="#ffcb3d"/><path d="M16 74H84V82H16Z" fill="#6b4529"/><path d="M42 40L62 12" stroke="#e8c88a" stroke-width="6"/><circle cx="63" cy="11" r="7" fill="#e84a4a"/>`,
+ biljett:`<path d="M8 32H92V44Q82 50 92 58V70H8V58Q18 50 8 44Z" fill="#ffcb3d"/><path d="M30 34V68" stroke="#b9861a" stroke-width="3" stroke-dasharray="5 5"/><path d="M60 38L64 47L74 48L66 54L69 64L60 58L51 64L54 54L46 48L56 47Z" fill="#e84a4a"/>`,
+ mossa:`<path d="M16 72Q18 30 50 24Q70 20 88 46Q78 44 74 50Q82 58 84 72Z" fill="#7fa8e8"/><path d="M30 40Q40 52 38 70M52 26Q62 46 60 70" stroke="#fff" stroke-width="5" fill="none"/><rect x="10" y="68" width="80" height="18" rx="9" fill="#fff"/><circle cx="88" cy="48" r="9" fill="#fff"/>`,
+ katt:`<path d="M28 94Q22 60 38 52H62Q78 60 72 94Z" fill="#2a2740"/><path d="M72 88Q92 82 86 60" stroke="#2a2740" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M26 44L24 14L40 26H60L76 14L74 44Q70 62 50 62Q30 62 26 44Z" fill="#2a2740"/><ellipse cx="40" cy="40" rx="7" ry="8" fill="#ffd84a"/><ellipse cx="60" cy="40" rx="7" ry="8" fill="#ffd84a"/><ellipse cx="40" cy="40" rx="2" ry="6" fill="#15112b"/><ellipse cx="60" cy="40" rx="2" ry="6" fill="#15112b"/><path d="M46 50h8l-4 5z" fill="#ff9ab0"/><path d="M30 50L12 46M30 53L12 56M70 50L88 46M70 53L88 56" stroke="#fff9" stroke-width="2"/>`,
+ spok:`<path d="M18 92V44Q18 8 50 8Q82 8 82 44V92L71 82L60 92L50 82L40 92L29 82Z" fill="#dfe3ff" stroke="#8f8bc8" stroke-width="4" stroke-linejoin="round"/><ellipse cx="39" cy="42" rx="6" ry="9" fill="#2a2140"/><ellipse cx="61" cy="42" rx="6" ry="9" fill="#2a2140"/><ellipse cx="50" cy="62" rx="7" ry="8" fill="#2a2140"/><circle cx="28" cy="54" r="5" fill="#ffb3c8"/><circle cx="72" cy="54" r="5" fill="#ffb3c8"/>`,
+ skelett:`<path d="M50 46V78M34 54H66M38 63H62M42 72H58M34 54L22 72M66 54L78 72M50 78L38 96M50 78L62 96" stroke="#8d95ad" stroke-width="9" stroke-linecap="round"/><path d="M50 46V78M34 54H66M38 63H62M42 72H58M34 54L22 72M66 54L78 72M50 78L38 96M50 78L62 96" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 22Q30 4 50 4Q70 4 70 22Q70 32 62 35V43H38V35Q30 32 30 22Z" fill="#fff" stroke="#8d95ad" stroke-width="3"/><circle cx="42" cy="22" r="5.500" fill="#2a2140"/><circle cx="58" cy="22" r="5.500" fill="#2a2140"/><path d="M42 35Q50 40 58 35" stroke="#2a2140" stroke-width="3" fill="none"/>`,
+ ballong:`<ellipse cx="50" cy="38" rx="28" ry="33" fill="#e84a4a"/><path d="M44 70H56L50 64Z" fill="#b8352b"/><path d="M50 70Q58 82 48 96" stroke="#434a63" stroke-width="3" fill="none"/><path d="M34 32Q36 18 46 14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+ pariserhjul:`<path d="M50 46L28 98M50 46L72 98" stroke="#6a5aa8" stroke-width="5"/><circle cx="50" cy="44" r="36" fill="none" stroke="#8d7bd0" stroke-width="4"/><path d="M14 44H86M50 8V80M25 19L75 69M75 19L25 69" stroke="#8d7bd0" stroke-width="2.500"/><g fill="#ffcb3d"><circle cx="14" cy="44" r="6"/><circle cx="86" cy="44" r="6"/><circle cx="50" cy="8" r="6"/></g><g fill="#e84a4a"><circle cx="25" cy="19" r="6"/><circle cx="75" cy="19" r="6"/><circle cx="50" cy="80" r="6"/></g><g fill="#3f8fd0"><circle cx="25" cy="69" r="6"/><circle cx="75" cy="69" r="6"/></g>`,
+ talt:`<path d="M12 98V54H88V98Z" fill="#fffaf0"/><path d="M12 98V54H27V98ZM42 98V54H58V98ZM73 98V54H88V98Z" fill="#e84a4a"/><path d="M4 56L50 18L96 56Z" fill="#e84a4a"/><path d="M50 18L34 56H20ZM50 18L66 56H80Z" fill="#fffaf0"/><path d="M50 20V4L66 9L50 14" fill="#ffcb3d" stroke="#8a5a33" stroke-width="2.500"/>`,
+ fisk:`<path d="M8 50Q30 20 62 34L88 20Q82 50 88 80L62 66Q30 80 8 50Z" fill="#ff8f3d"/><path d="M34 32Q42 50 34 68L44 70Q52 50 44 30ZM58 34Q64 50 58 66L66 68V32Z" fill="#fff"/><circle cx="24" cy="46" r="5" fill="#fff"/><circle cx="23" cy="46" r="2.800" fill="#2a2140"/>`,
+ blackfisk:`<path d="M22 44Q22 8 50 8Q78 8 78 44V56H22Z" fill="#b06ad0"/><path d="M26 54Q24 76 10 82M36 56Q36 82 24 94M46 56V94M56 56V94M66 56Q66 82 76 94M74 54Q76 76 90 82M22 50Q14 62 4 60M78 50Q86 62 96 60" stroke="#b06ad0" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="40" cy="36" r="7" fill="#fff"/><circle cx="60" cy="36" r="7" fill="#fff"/><circle cx="41" cy="37" r="3.500" fill="#2a2140"/><circle cx="59" cy="37" r="3.500" fill="#2a2140"/><path d="M42 48Q50 54 58 48" stroke="#5d2f78" stroke-width="3" fill="none"/>`,
+ parla:`<path d="M8 60Q50 96 92 60Q70 100 50 92Q30 100 8 60Z" fill="#e8839f"/><path d="M8 58Q8 22 50 16Q92 22 92 58Q50 40 8 58Z" fill="#ffb3c8"/><circle cx="50" cy="60" r="16" fill="#fdfbff"/><circle cx="44" cy="54" r="5" fill="#fff"/><circle cx="54" cy="66" r="7" fill="#d9d4ef"/>`,
+ mango:`<path d="M26 34Q52 6 78 38Q92 72 60 90Q24 94 16 64Q14 46 26 34Z" fill="#ffb02e"/><path d="M26 34Q44 14 64 24Q44 40 22 66Q12 50 26 34Z" fill="#e8574a"/><path d="M52 18Q56 4 76 6Q70 20 52 18Z" fill="#4fae57"/>`,
+ mynt:`<circle cx="50" cy="52" r="38" fill="#e0a92e"/><circle cx="50" cy="50" r="36" fill="#ffcb3d"/><circle cx="50" cy="50" r="27" fill="none" stroke="#e0a92e" stroke-width="4"/><path d="M50 32L55 45L69 46L58 55L62 68L50 60L38 68L42 55L31 46L45 45Z" fill="#e0a92e"/>`,
+ pirat:`<circle cx="50" cy="56" r="30" fill="#f1c49a"/><path d="M12 40Q14 12 50 12Q86 12 88 40Q50 24 12 40Z" fill="#2a2140"/><path d="M44 20l12 10M56 20l-12 10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 44L78 56" stroke="#2a2140" stroke-width="4"/><circle cx="61" cy="54" r="10" fill="#2a2140"/><circle cx="38" cy="53" r="4" fill="#2a2140"/><path d="M26 68Q50 62 74 68Q70 94 50 94Q30 94 26 68Z" fill="#8a4a2a"/><path d="M40 73Q50 80 60 73" stroke="#fff" stroke-width="4" fill="none"/>`,
+ papegoja:`<path d="M34 28Q34 8 54 8Q74 10 72 36Q76 66 56 84L48 98L40 84Q26 60 34 28Z" fill="#e84a4a"/><path d="M58 40Q78 50 66 78Q54 84 50 64Q50 48 58 40Z" fill="#3f8fd0"/><path d="M60 58Q70 62 64 78Q56 80 54 68Z" fill="#ffcb3d"/><path d="M36 20Q18 20 22 38Q30 38 38 32Z" fill="#434a63"/><circle cx="46" cy="22" r="7" fill="#fff"/><circle cx="45" cy="22" r="3.500" fill="#2a2140"/>`,
+ vulkan:`<path d="M4 96L36 34H64L96 96Z" fill="#8a6a5a"/><path d="M36 34H64L72 50L64 60L56 48L50 66L42 48L34 58L28 50Z" fill="#ff7a3d"/><g fill="#d9dbe6"><circle cx="50" cy="22" r="10"/><circle cx="62" cy="14" r="8"/><circle cx="40" cy="12" r="7"/></g>`,
+ lava:`<path d="M14 66L30 30L62 20L88 46L82 80L44 92Z" fill="#5b4a50"/><path d="M30 30L48 52L40 90M48 52L88 46M48 52L62 20" stroke="#ff7a3d" stroke-width="6" fill="none" stroke-linejoin="round"/>`,
+ bat:`<path d="M8 66H92L78 90H22Z" fill="#a5562e"/><path d="M14 72H86" stroke="#fffaf0" stroke-width="4"/><path d="M50 66V8" stroke="#6b4529" stroke-width="5"/><path d="M54 10Q88 34 84 60H54Z" fill="#fffaf0"/><path d="M46 20Q22 38 18 60H46Z" fill="#ff8f3d"/>`,
+ fyr:`<path d="M34 98L40 34H60L66 98Z" fill="#fffaf0"/><path d="M38 56L39 44H61L62 56ZM35.500 82L37 68H63L64.500 82Z" fill="#e84a4a"/><rect x="40" y="18" width="20" height="16" fill="#ffe27a"/><path d="M34 20L50 4L66 20Z" fill="#e84a4a"/><path d="M60 22L98 10V38L60 30ZM40 22L2 10V38L40 30Z" fill="#ffe27a88"/>`,
+ glodlampa:`<path d="M50 8Q80 10 78 40Q76 54 64 66V74H36V66Q24 54 22 40Q20 10 50 8Z" fill="#fff0a0"/><path d="M42 72L36 44L50 52L64 44L58 72" stroke="#e0a92e" stroke-width="3.500" fill="none"/><path d="M36 74H64V88L56 94H44L36 88Z" fill="#8d95ad"/><path d="M34 26Q38 18 46 16" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+ trumma:`<path d="M16 34V78Q50 98 84 78V34Z" fill="#e84a4a"/><path d="M16 36L33 84L50 44L67 84L84 36" stroke="#ffcb3d" stroke-width="4" fill="none"/><ellipse cx="50" cy="34" rx="34" ry="13" fill="#fffaf0"/><path d="M30 30L10 8M66 28L90 6" stroke="#a5703d" stroke-width="6" stroke-linecap="round"/>`,
+ palm:`<path d="M46 98Q44 62 56 34L62 36Q54 64 56 98Z" fill="#b07a45"/><path d="M46 88h10M46 76h10M47 64h9M50 52h8" stroke="#8a5a33" stroke-width="2.500"/><path d="M58 34Q36 14 10 34Q34 26 56 40ZM58 34Q82 14 98 40Q78 28 58 40ZM58 34Q44 4 22 8Q42 14 54 36ZM58 34Q70 2 90 10Q72 14 62 36Z" fill="#2f9e5c"/><path d="M58 34Q30 34 20 58Q36 42 58 40ZM58 34Q82 36 88 62Q76 44 58 40Z" fill="#46b86d"/><circle cx="54" cy="41" r="5" fill="#7a4a24"/><circle cx="63" cy="42" r="5" fill="#8f5a2e"/>`,
+ divi:`<path d="M30 98Q32 74 44 62Q56 52 60 44L66 48Q58 66 46 74Q40 82 42 98Z" fill="#8f6a45"/><path d="M40 52Q44 30 66 32Q92 28 98 40Q90 54 66 52Q50 60 40 52Z" fill="#4a9a55"/><path d="M50 44Q60 34 78 38Q70 46 50 44Z" fill="#6fbf6a"/>`,
+ kaktus:`<path d="M42 98V26Q42 14 50 14Q58 14 58 26V98Z" fill="#4fa565"/><path d="M42 62H30Q22 62 22 52V42Q22 36 28 36Q33 36 33 42V52H42ZM58 72H70Q78 72 78 62V48Q78 42 72 42Q67 42 67 48V61H58Z" fill="#4fa565"/><path d="M50 20V94M28 42V54M72 48V62" stroke="#7fd08a" stroke-width="2.500" stroke-dasharray="4 5"/><circle cx="50" cy="13" r="5" fill="#ff7fa3"/>`,
+ flamingo:`<path d="M50 66V96M58 66L62 82L56 96" stroke="#e8839f" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M34 54Q44 40 62 46Q80 50 82 62Q62 74 46 68Q34 64 34 54Z" fill="#ff8fb3"/><path d="M52 52Q68 48 82 62Q66 66 52 60Z" fill="#ff6f9c"/><path d="M38 58Q22 48 30 34Q38 24 32 16Q28 10 22 14" stroke="#ff8fb3" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M24 10Q14 12 12 22L17 24Q18 18 26 18Z" fill="#fff0e2"/><path d="M13 19L12 25L17 24Z" fill="#2a2140"/><circle cx="25" cy="13" r="1.800" fill="#2a2140"/>`,
+ hydda:`<path d="M20 98V52H80V98Z" fill="#d9a866"/><path d="M28 98V52M40 98V52M60 98V52M72 98V52" stroke="#b98650" stroke-width="3"/><path d="M4 56L50 12L96 56L86 60L78 54L70 62L62 55L54 63L46 55L38 62L30 54L22 61L14 55Z" fill="#c98b3f"/><path d="M50 12L30 52M50 12L70 52M50 12V54" stroke="#a5703d" stroke-width="3"/><path d="M40 98V74Q50 64 60 74V98Z" fill="#5a3a24"/>`,
+ parasoll:`<path d="M47 30H53V98H47Z" fill="#fffaf0"/><path d="M4 46Q14 12 50 10Q86 12 96 46Q88 38 80 46Q72 38 65 46Q57 38 50 46Q43 38 35 46Q28 38 20 46Q12 38 4 46Z" fill="#ff6b5e"/><path d="M50 10Q30 18 35 46Q28 38 20 46Q22 20 50 10ZM50 10Q70 18 65 46Q72 38 80 46Q78 20 50 10Z" fill="#fffaf0"/><circle cx="50" cy="9" r="4" fill="#ffcb3d"/>`,
+ strandhopp:`<path d="M46 50H54V98H46Z" fill="#fffaf0"/><path d="M34 98h32v-6H34z" fill="#d9b06a"/><path d="M4 62Q12 36 50 34Q88 36 96 62Q50 50 4 62Z" fill="#ff6b5e"/><path d="M50 34Q30 38 28 56Q38 53 50 53ZM50 34Q80 38 84 58Q74 55 66 54Q64 38 50 34Z" fill="#ffcb3d"/>`,
+ krabba:`<path d="M24 80L10 92M30 86L20 97M76 80L90 92M70 86L80 97" stroke="#c23b2e" stroke-width="6" stroke-linecap="round"/><path d="M26 66Q8 62 10 44M74 66Q92 62 90 44" stroke="#e84a4a" stroke-width="7" fill="none"/><path d="M10 48Q-2 36 8 24L12 36L20 26Q26 40 10 48ZM90 48Q102 36 92 24L88 36L80 26Q74 40 90 48Z" fill="#e84a4a"/><ellipse cx="50" cy="74" rx="32" ry="20" fill="#e84a4a"/><ellipse cx="44" cy="66" rx="16" ry="6" fill="#ff8f7f"/><path d="M40 58V48M60 58V48" stroke="#e84a4a" stroke-width="5"/><circle cx="40" cy="45" r="7" fill="#fff"/><circle cx="60" cy="45" r="7" fill="#fff"/><circle cx="42" cy="46" r="3.500" fill="#2a2140"/><circle cx="62" cy="46" r="3.500" fill="#2a2140"/><path d="M42 80Q50 86 58 80" stroke="#8f2820" stroke-width="3.500" fill="none" stroke-linecap="round"/>`,
+ sandhog:`<path d="M4 96Q14 40 50 30Q86 40 96 96Z" fill="#f0cf86"/><path d="M50 30Q34 50 34 96H4Q14 40 50 30Z" fill="#fbe3a8"/><circle cx="66" cy="66" r="4" fill="#d9ae62"/><circle cx="50" cy="80" r="4" fill="#d9ae62"/><path d="M50 32V12L66 18L50 24" fill="#e84a4a" stroke="#8f5a2e" stroke-width="3"/>`,
+ kal:`<path d="M42 98Q46 74 42 56Q34 44 20 40L22 35Q34 38 42 46Q42 28 32 14L37 11Q50 28 50 46Q58 32 74 26L76 31Q62 38 56 54Q70 50 84 56L82 61Q66 58 57 66Q54 80 60 98Z" fill="#2b2547"/><path d="M46 66q5-5 10 0q-5 9-10 0z" fill="#15112b"/>`,
+ mork:`<path d="M50 4L74 40H62L84 68H66L90 92H56V99H44V92H10L34 68H16L38 40H26Z" fill="#23385a"/><path d="M50 4L74 40H62L84 68H66L90 92H50Z" fill="#1a2b4b"/>`,
+ ogon:`<path d="M6 98Q0 66 26 62Q30 40 52 46Q78 40 80 64Q100 70 94 98Z" fill="#1f3a48"/><g><ellipse cx="42" cy="72" rx="7" ry="9" fill="#ffe27a"/><ellipse cx="62" cy="72" rx="7" ry="9" fill="#ffe27a"/><ellipse cx="43" cy="73" rx="2.500" ry="6" fill="#15112b"/><ellipse cx="63" cy="73" rx="2.500" ry="6" fill="#15112b"/></g>`,
+ stolpe:`<path d="M46 40H54V98H46Z" fill="#434a63"/><path d="M36 98h28v-6H36z" fill="#2f3550"/><path d="M34 14h32l-5 28H39z" fill="#fff6a8"/><path d="M30 16L50 2L70 16Z" fill="#434a63"/><path d="M38 40h24v5H38z" fill="#434a63"/><path d="M50 18q9 10 0 20q-9-10 0-20z" fill="#ff8f3d"/>`,
+ svamp:`<path d="M36 58H64L70 98H30Z" fill="#f3e6d0"/><path d="M4 62Q6 26 50 24Q94 26 96 62Q50 74 4 62Z" fill="#8f62cc"/><g fill="#e3cdfb"><circle cx="30" cy="46" r="7"/><circle cx="54" cy="38" r="8"/><circle cx="76" cy="50" r="6"/></g>`,
+ padda:`<ellipse cx="50" cy="78" rx="34" ry="20" fill="#5f9a4a"/><path d="M18 96Q14 78 30 76L36 96ZM82 96Q86 78 70 76L64 96Z" fill="#4c8240"/><ellipse cx="54" cy="62" rx="26" ry="18" fill="#74b35a"/><circle cx="42" cy="46" r="9" fill="#74b35a"/><circle cx="66" cy="46" r="9" fill="#74b35a"/><circle cx="43" cy="45" r="6" fill="#ffe27a"/><circle cx="67" cy="45" r="6" fill="#ffe27a"/><ellipse cx="44" cy="45" rx="4" ry="2" fill="#15112b"/><ellipse cx="68" cy="45" rx="4" ry="2" fill="#15112b"/><path d="M36 66Q54 78 74 64" stroke="#3c6a34" stroke-width="3.500" fill="none" stroke-linecap="round"/><g fill="#4c8240"><circle cx="28" cy="74" r="4"/><circle cx="38" cy="84" r="4"/></g>`
+};Object.entries(SV).forEach(a=>spr(...a));
+{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.translate(112,232);x.scale(2.600,2.600);SPR.lana=c;lana(x,{t:20})}
+/* spöket: blundar och står still när Lana lyser på det, smyger närmare när hon vänder sig bort */
+function spoke(c,e,t){const y=-14+Math.sin(t*.06+e.x0)*4;c.save();c.translate(0,y);c.globalAlpha=.92;c.fillStyle='#eef0ff';c.beginPath();c.moveTo(-20,8);c.bezierCurveTo(-24,-54,24,-54,20,8);for(let i=0;i<4;i++)c.quadraticCurveTo(15-i*10,(i%2?14:-2)+Math.sin(t*.12+i)*2,10-i*10,6);c.fill();c.globalAlpha=1;
+ if(e.still){ln(c,-3,-22,4,-22,2.500,'#2a2140');ln(c,9,-22,15,-22,2.500,'#2a2140');ci(c,0,-15,4,'#ffb3c8aa');ci(c,14,-15,4,'#ffb3c8aa');ci(c,-8,-8,5,'#dfe2fb');ci(c,17,-8,5,'#dfe2fb')}
+ else{c.fillStyle='#2a2140';for(const x of[1,12]){c.beginPath();c.ellipse(x,-22,3.500,5.500,0,0,7);c.fill()}c.beginPath();c.ellipse(7,-10,4,5+Math.sin(t*.1)*1.500,0,0,7);c.fill()}c.restore()}
+const bat=(c,x,y,s,t,k='#1a1538')=>{const v=Math.sin(t)*9;c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=k;c.beginPath();c.moveTo(0,-3);c.quadraticCurveTo(12,-12-v,26,-4-v);c.quadraticCurveTo(20,-1-v*.6,18,5-v*.4);c.quadraticCurveTo(12,0,8,5);c.lineTo(0,9);c.lineTo(-8,5);c.quadraticCurveTo(-12,0,-18,5-v*.4);c.quadraticCurveTo(-20,-1-v*.6,-26,-4-v);c.quadraticCurveTo(-12,-12-v,0,-3);c.fill();ci(c,0,-3,6.500,k);pth(c,'M-6-6L-5-14L-1-9ZM6-6L5-14L1-9Z',k);ci(c,-2.500,-4,1.700,'#ffe27a');ci(c,2.500,-4,1.700,'#ffe27a');c.restore()};
+/* mörkret ritas i en liten bild med hål för ljusen, det är billigt även på iPad */
+let MB=null;const morker=(c,VW,VH,top,cam,w,o,styrka)=>{const q=.25,W=Math.ceil(VW*q),H=Math.ceil(VH*q);if(!MB)MB=document.createElement('canvas');if(MB.width!=W||MB.height!=H){MB.width=W;MB.height=H}const m=MB.getContext('2d'),L=w.L,t=w.t;m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);m.fillStyle='#0b0926';m.globalAlpha=styrka;m.fillRect(0,0,W,H);m.globalAlpha=1;m.globalCompositeOperation='destination-out';m.setTransform(q,0,0,q,-cam*q,-top*q);
+ const hal=(x,y,r,a=1)=>{if(x<cam-r||x>cam+VW+r||y<top-r||y>top+VH+r)return;const G=m.createRadialGradient(x,y,r*.15,x,y,r);G.addColorStop(0,`rgba(0,0,0,${a})`);G.addColorStop(.55,`rgba(0,0,0,${a*.7})`);G.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=G;m.fillRect(x-r,y-r,r*2,r*2)};
+ hal(L.x,L.y-34,210);
+ /* ficklampan, eller lyset på fyrhjulingen */
+ {const R=L.ride!=null,x=L.x+L.f*(R?30:16),y=L.y-(R?28:34),n=R?620:440,G=m.createRadialGradient(x,y,20,x,y,n);G.addColorStop(0,'rgba(0,0,0,.95)');G.addColorStop(.6,'rgba(0,0,0,.75)');G.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=G;m.beginPath();m.moveTo(x,y-8);m.lineTo(x+L.f*n,y-n*.34);m.lineTo(x+L.f*n,y+n*.3);m.lineTo(x,y+8);m.fill()}
+ for(const e of w.E){if(e.got)continue;if(e.k=='z')hal(e.x,e.y-56,e.on?300:80,e.on?1:.6);else if(e.k=='F')hal(e.x,e.y-30,150,.9);else if(e.k=='e')hal(e.x,e.y-26,95,.85);else if('cq'.includes(e.k))hal(e.x,e.y-20,70,.7);else if(e.k=='o')hal(e.x,e.y-22,42,.6);else if('yPXjkO'.includes(e.k))hal(e.x,e.y-26,85,.6)}
+ for(const d of o.l?.dc||[])if(d.startsWith('stolpe'))hal(d.split(' ')[1]*T,w.GR*T-70,250+Math.sin(t*.13+d.length)*6);
+ /* månen lyser igenom */
+ if(top<w.GR*T){m.setTransform(q,0,0,q,0,0);const mx=VW*.74-cam*.02%VW*.3,my=Math.max(110,130+((w.GR*T-432)-top)*.25),G=m.createRadialGradient(mx,my,50,mx,my,110);G.addColorStop(0,'rgba(0,0,0,.95)');G.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=G;m.fillRect(mx-110,my-110,220,220)}
+ c.save();c.imageSmoothingEnabled=true;c.drawImage(MB,0,top,VW,VH);{const R=L.ride!=null,x=L.x-cam+L.f*(R?30:16),y=L.y-(R?28:34),n=R?600:420,G=c.createRadialGradient(x,y,10,x,y,n);G.addColorStop(0,'#ffe9a066');G.addColorStop(.5,'#ffe9a026');G.addColorStop(1,'#ffe9a000');c.fillStyle=G;for(const v of[.2,.27,.34]){c.beginPath();c.moveTo(x,y-7);c.lineTo(x+L.f*n,y-n*v);c.lineTo(x+L.f*n,y+n*v*.85);c.lineTo(x,y+7);c.fill()}}c.restore()};
+const natthimmel=(slott)=>(c,{VW,VH,cam,t,sk})=>{for(let i=0;i<70;i++){const x=((i*173-cam*.03)%(VW+40)+VW+40)%(VW+40)-20,y=(i*97)%330+sk*.5-20;ci(c,x,y,1+i%3*.7,`rgba(255,250,220,${.45+.4*Math.sin(t*.03+i*2)})`)}
+ const mx=VW*.74-cam*.02%VW*.3,my=Math.max(110,130+sk);ci(c,mx,my,92,'#fff6d022');ci(c,mx,my,66,'#fff6d033');ci(c,mx,my,52,'#fff3c9');ci(c,mx-16,my-10,9,'#ecdca4');ci(c,mx+14,my+14,12,'#ecdca4');ci(c,mx+18,my-18,6,'#ecdca4');
+ for(let i=0;i<5;i++){const x=((i*260+t*(.5+i*.12)-cam*.1)%(VW+200)+VW+200)%(VW+200)-100;bat(c,x,95+i*37%120+sk+Math.sin(t*.03+i)*16,.75+i%3*.2,t*.28+i)}
+ c.fillStyle='#8a90c81f';for(let i=0;i<5;i++){const x=((i*330-cam*.08+t*.1)%(VW+500)+VW+500)%(VW+500)-250;c.beginPath();c.ellipse(x,170+i%3*46+sk,190,16,0,0,7);c.fill()}
+ if(slott){const X=VW*.32-cam*.05%700,Y=330+sk*1.500;c.save();c.translate(X,Y);c.scale(1.500,1.500);pth(c,'M-90 60V-10H-74V-2H-62V-10H-46V-60L-30-96L-14-60V-22H-2V-14H10V-22H22V-84L42-128L62-84V-4H74V-12H90V60Z','#1c1438');c.fillStyle='#ffd76a';for(const [x,y] of[[-34,-44],[38,-70],[38,-36],[-6,10],[66,18],[-70,16]]){c.globalAlpha=.65+.3*Math.sin(t*.05+x);c.beginPath();c.ellipse(x+4,y,4.500,8,0,0,7);c.fill()}c.restore()}};
+const havshimmel=(djungel)=>(c,{VW,VH,cam,t,sk})=>{const sx=VW*.76,sy=Math.max(96,112+sk);ci(c,sx,sy,84,'#fff6b044');ci(c,sx,sy,62,'#fff6b066');ci(c,sx,sy,46,'#fff2a0');
+ c.fillStyle='#ffffffd0';for(let i=0;i<6;i++){const x=((i*330-cam*.07+t*.09)%(VW+400)+VW+400)%(VW+400)-200,y=70+(i*67)%120+sk;c.beginPath();c.ellipse(x,y,56,13,0,0,7);c.ellipse(x-14,y-12,24,17,0,0,7);c.ellipse(x+16,y-14,26,20,0,0,7);c.fill()}
+ if(djungel)return;const hy=300+sk*1.500;c.fillStyle='#8a7fb0';for(let i=0;i<2;i++){const x=((i*620+160-cam*.05)%(VW+500)+VW+500)%(VW+500)-250;c.beginPath();c.moveTo(x-150,hy+4);c.quadraticCurveTo(x-60,hy-80,x-14,hy-74);c.lineTo(x+14,hy-74);c.quadraticCurveTo(x+60,hy-60,x+150,hy+4);c.fill()}
+ {const g=c.createLinearGradient(0,hy,0,hy+260);g.addColorStop(0,'#1f9fce');g.addColorStop(1,'#6fe3dc');c.fillStyle=g;c.fillRect(0,hy,VW+5,VH)}
+ c.fillStyle='#ffffff77';for(let i=0;i<26;i++){const y=hy+10+(i*37)%100,x=((i*151-cam*(.06+(y-hy)*.001)+Math.sin(t*.02+i)*14)%(VW+80)+VW+80)%(VW+80)-40;c.fillRect(x,y,24+(y-hy)*.3,2.500)}
+ {const x=((520-cam*.07+t*.12)%(VW+300)+VW+300)%(VW+300)-150,y=hy+22+Math.sin(t*.03)*2;c.save();c.translate(x,y);c.rotate(Math.sin(t*.025)*.04);pth(c,'M-34 0H34L24 16H-24Z','#a5562e');pth(c,'M2-6V-66L36-6Z','#fffaf0');pth(c,'M-3-6V-54L-26-6Z','#ff8f3d');c.restore()}};
+/* skin: vad vanliga saker ser ut som här. text: vad Lana får höra i stället */
+const NATT={himmel:natthimmel(0),trad:['mork','kal'],moln:0,vatten:'#2f4f9a',mork:.62,skin:{T:'svamp',g:'padda'},geting:(c,e,t)=>bat(c,0,-2,.95,t*.35,'#4a3a86'),lykta:1,text:{gas:'Oj! En jättepadda. Be {collie} valla bort den, eller hoppa över.',geting:'Flax! Hoppa på fladdermusen eller smit förbi.'}},
+ HAV={himmel:havshimmel(0),trad:['palm','divi'],moln:0,vatten:'#25b9cf',golv:'#fbe3a8',skin:{T:'strandhopp',g:'krabba',hay:'sandhog'},text:{gas:'Nyp! Be {collie} valla bort krabban, eller hoppa över.'}};
+const TX={9:NATT,10:{...NATT,himmel:natthimmel(1),mork:.56},11:HAV,12:{...HAV,himmel:havshimmel(1)}};
+const DZ={palm:230,divi:180,kaktus:130,flamingo:96,hydda:210,parasoll:130,kal:200,mork:210,ogon:90,stolpe:130,svamp:70,pariserhjul:260,talt:190};
+/* simvatten: bakgrund före figurerna, genomskinligt framför */
+const simbak=(c,w,x0,x1,y0,y1,t,fram)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(cell(w,x,y)!='s')continue;const X=x*T,Y=y*T,yt=cell(w,x,y-1)!='s';if(!fram){c.fillStyle=(x+y)%2?'#4fcfdb':'#4bcbd8';c.fillRect(X,Y+(yt?12:0),T+.6,T+.6-(yt?12:0));if((x*7+y*5)%9==0){const q=(t*.6+x*31)%90;ci(c,X+20,Y+60-q,3+x%3,'#ffffff88')}}
+  else{c.fillStyle='#1fa3cc4d';if(yt){c.beginPath();c.moveTo(X-.3,Y+T+.3);for(let i=0;i<=T;i+=8)c.lineTo(X+i,Y+12+Math.sin((X+i)*.06+t*.06)*4);c.lineTo(X+T+.3,Y+T+.3);c.fill();c.fillStyle='#ffffffaa';c.fillRect(X+6,Y+14+Math.sin(X*.06+t*.06)*4,22,3.500)}else c.fillRect(X,Y,T+.3,T+.3)}}};
 /* o: sc skala, cy världens överkant i bild, off extra jord under knapparna */
-function world(c,cw,ch,w,cam,o={}){const l=o.l||{},th=TH[l.th??3],sc=o.sc,VW=cw/sc,VH=ch/sc,{H,GR}=w,top=o.cy??H*T-(ch-(o.off||0))/sc,t=w.t,gy=GR*T,dy=gy-432;c.setTransform(1,0,0,1,0,0);
+function world(c,cw,ch,w,cam,o={}){const l=o.l||{},th=l.mur?[...TH[l.th].slice(0,4),...l.mur]:TH[l.th??3],tx=TX[l.th],sk1=k=>tx?.skin?.[k],sc=o.sc,VW=cw/sc,VH=ch/sc,{H,GR}=w,top=o.cy??H*T-(ch-(o.off||0))/sc,t=w.t,gy=GR*T,dy=gy-432;c.setTransform(1,0,0,1,0,0);
  const g=c.createLinearGradient(0,0,0,ch*.85);g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);c.fillStyle=g;c.fillRect(0,0,cw,ch);
  /* himmel: följer med lite när man klättrar */
  const sk=(dy-top)*.25;c.setTransform(sc,0,0,sc,0,0);
- if(top<gy){ci(c,VW*.78-cam*.02,Math.max(90,120+sk),44,l.th==5?'#fff1c9':'#fff7c2');ci(c,VW*.78-cam*.02,Math.max(90,120+sk),62,'#fff3');
+ if(tx){if(top<gy)tx.himmel(c,{VW,VH,cam,t,sk})}else if(top<gy){ci(c,VW*.78-cam*.02,Math.max(90,120+sk),44,l.th==5?'#fff1c9':'#fff7c2');ci(c,VW*.78-cam*.02,Math.max(90,120+sk),62,'#fff3');
  c.fillStyle='#ffffffb0';for(let i=0;i<9;i++){const x=((i*310-cam*.08+t*.08)%(VW+400)+VW+400)%(VW+400)-200,y=60+(i*71)%130+(i%3)*-170+sk;c.beginPath();c.ellipse(x,y,60,17,0,0,7);c.ellipse(x-18,y-14,26,20,0,0,7);c.ellipse(x+16,y-18,30,24,0,0,7);c.fill()}}
  c.setTransform(sc,0,0,sc,0,-top*sc);
  const hill=(p,y,a,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(-5,gy+T);for(let x=-5;x<=VW+20;x+=20){const q=(x+cam*p)*.006;c.lineTo(x,y+Math.sin(q)*a+Math.sin(q*2.3+1)*a*.5)}c.lineTo(VW+20,gy+T);c.fill()};
  if(top<gy+T){const up=Math.max(0,(gy-top-VH*.75))*.0;hill(.15,300+dy+up,42,th[2]);
- c.globalAlpha=.45;for(let i=Math.floor(cam*.3/90)-1;i<(cam*.3+VW)/90+1;i++){const z=110+((i*37)%5+5)%5*16;c.drawImage(SPR[((i%7)+7)%7==3?'birch':'pine'],i*90-cam*.3,395-z+dy,z,z)}c.globalAlpha=1;hill(.3,392+dy,14,th[3])}
+ c.globalAlpha=.45;for(let i=Math.floor(cam*.3/90)-1;i<(cam*.3+VW)/90+1;i++){const z=110+((i*37)%5+5)%5*16;c.drawImage(SPR[((i%7)+7)%7==3?tx?tx.trad[1]:'birch':tx?tx.trad[0]:'pine'],i*90-cam*.3,395-z+dy,z,z)}c.globalAlpha=1;hill(.3,392+dy,14,th[3])}
  c.save();c.translate(-cam,0);const x0=Math.max(0,Math.floor(cam/T)-1),x1=Math.min(w.W-1,Math.ceil((cam+VW)/T)+1),y0=Math.max(0,Math.floor(top/T)-1),y1=Math.min(H-1,Math.ceil((top+VH)/T)+1);
  /* under marken: grottans bakvägg */
- if(top+VH>gy+T){const cv=l.th==2?['#4a3226','#5d4030','#3d291f']:['#2f2b52','#3b3667','#262245'];c.fillStyle=cv[0];c.fillRect(cam-5,gy+T*1.02,VW+10,(H-GR+9)*T);
+ if(top+VH>gy+T){const cv=l.grotta?l.grotta:l.th==2?['#4a3226','#5d4030','#3d291f']:['#2f2b52','#3b3667','#262245'];c.fillStyle=cv[0];c.fillRect(cam-5,gy+T*1.02,VW+10,(H-GR+9)*T);
   for(let i=Math.floor(cam/130)-1;i<(cam+VW)/130+1;i++)for(let j=0;j<(H-GR)*T/110;j++){const X=i*130+((j*61+i*17)%50+50)%50,Y=gy+90+j*110;if(Y<top-90||Y>top+VH+90)continue;if(l.th==2){c.fillStyle=cv[1+(i+j&1)];c.fillRect(X,Y,96,16);c.fillRect(X+30,Y+30,96,16)}else{c.fillStyle=cv[1+(i+j&1)];c.beginPath();c.ellipse(X,Y,44,26,(i*3+j)%3*.4,0,7);c.fill();if((i*7+j*5)%6==0){const k=['#7fe0e8','#ff9ad0','#ffe28a'][((i+j)%3+3)%3];c.fillStyle=k;c.beginPath();c.moveTo(X-12,Y+20);c.lineTo(X-5,Y-14);c.lineTo(X+3,Y+20);c.lineTo(X+10,Y-2);c.lineTo(X+18,Y+20);c.fill()}}}}
- for(const d of l.dc||[]){const [k,X]=d.split(' '),x=X*T,z={house:230,house2:210,barn:260,pine:190,birch:170,shelter:170,hay:70,bush:80,flower:46,fence:100,hurdle:100,duck:50}[k];if(x<cam-300||x>cam+VW+300)continue;if(k=='pool'){pth2(c,x,gy);continue}c.drawImage(SPR[k],x-z/2,gy-z+z*.03,z,z)}
+ for(const d of l.dc||[]){const [k,X]=d.split(' '),x=X*T,z={house:230,house2:210,barn:260,pine:190,birch:170,shelter:170,hay:70,bush:80,flower:46,fence:100,hurdle:100,duck:50}[k]??DZ[k];if(x<cam-300||x>cam+VW+300)continue;if(k=='pool'){pth2(c,x,gy);continue}c.drawImage(SPR[k],x-z/2,gy-z+z*.03,z,z)}
  /* trädtoppar: stammar bakom höga plattformar */
- if(H-(H-GR)>20)for(let i=Math.floor(cam/420)-1;i<(cam+VW)/420+1;i++){const X=i*420+130;c.fillStyle='#8a5a33';c.fillRect(X,T*4,46,gy-T*4);c.fillStyle='#a06b3f';c.fillRect(X+6,T*4,12,gy-T*4);for(let j=0;j<GR/5;j++){const Y=T*3+j*T*5;ci(c,X-50+j%2*20,Y+40,64,'#4a9c58');ci(c,X+100-j%2*24,Y+10,70,'#4a9c58');ci(c,X+20,Y-20,76,'#63b868')}}
+ if(H-(H-GR)>20&&!tx)for(let i=Math.floor(cam/420)-1;i<(cam+VW)/420+1;i++){const X=i*420+130;c.fillStyle='#8a5a33';c.fillRect(X,T*4,46,gy-T*4);c.fillStyle='#a06b3f';c.fillRect(X+6,T*4,12,gy-T*4);for(let j=0;j<GR/5;j++){const Y=T*3+j*T*5;ci(c,X-50+j%2*20,Y+40,64,'#4a9c58');ci(c,X+100-j%2*24,Y+10,70,'#4a9c58');ci(c,X+20,Y-20,76,'#63b868')}}
  for(const [x,h,W2,h2,k] of l.bk||[]){const y=(GR-h+1-h2)*T;c.fillStyle=k;c.fillRect(x*T,y,W2*T,h2*T);c.fillStyle='#0000001c';for(let i=0;i<W2;i+=3)if((x+i)*T>cam-60&&(x+i)*T<cam+VW+60)c.fillRect((x+i)*T+14,y,9,h2*T)}
  /* mark */
  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const q=cell(w,x,y),X=x*T,Y=y*T;if(q=='.')continue;const up=cell(w,x,y-1);
   if(q=='W'){c.fillStyle=y%2?'#9aa0b5':'#a9afc3';c.fillRect(X,Y,T+.5,T+.5);c.fillStyle='#0001';c.fillRect(X+(y%2?22:8),Y,3,T);c.fillRect(X,Y+T-3,T,3);continue}
   if(q=='#'){const cave=y>GR;c.fillStyle=th[5];c.fillRect(X,Y,T+.6,T+.6);c.fillStyle='#ffffff14';if((x*7+y*13)%5<2)c.fillRect(X+8+(x*11)%18,Y+20,14,8);c.fillStyle='#0000001c';if((x*5+y*3)%4==1)c.fillRect(X+4+(x*7)%22,Y+32,11,7);
-   if(cave&&!'#DGQmW12'.includes(up)){c.fillStyle='#8c84c0';if(l.th==2)c.fillStyle='#c99a5a';c.beginPath();c.roundRect(X-1,Y-2,T+2,11,5);c.fill();c.fillStyle='#ffffff30';c.fillRect(X,Y-1,T,3)}else if(!'#DGQmW'.includes(up)){c.fillStyle=th[4];c.beginPath();c.roundRect(X-2,Y-3,T+4,17,7);c.fill();c.fillStyle='#ffffff38';c.fillRect(X,Y-2,T,4);c.fillStyle=th[4];for(let i=0;i<3;i++){c.beginPath();c.arc(X+8+i*16,Y+13,7,0,3.2);c.fill()}}}
+   if(cave&&!'#DGQmW12'.includes(up)){c.fillStyle=tx?.golv||'#8c84c0';if(l.th==2)c.fillStyle='#c99a5a';c.beginPath();c.roundRect(X-1,Y-2,T+2,11,5);c.fill();c.fillStyle='#ffffff30';c.fillRect(X,Y-1,T,3)}else if(!'#DGQmW'.includes(up)){c.fillStyle=th[4];c.beginPath();c.roundRect(X-2,Y-3,T+4,17,7);c.fill();c.fillStyle='#ffffff38';c.fillRect(X,Y-2,T,4);c.fillStyle=th[4];for(let i=0;i<3;i++){c.beginPath();c.arc(X+8+i*16,Y+13,7,0,3.2);c.fill()}}}
  }
  if(o.off&&top+VH>H*T){c.fillStyle=th[5];c.fillRect(cam-1,H*T-1,VW+2,VH)}
- for(let x=x0;x<=x1;x++)for(let R=Math.max(1,y0);R<=y1;R++){const q=cell(w,x,R),X=x*T;if(q=='~'&&cell(w,x,R-1)!='~'){let n=1;while(cell(w,x,R+n)=='~'&&R+n<H)n++;const bt=R+n>=H?H*T+400:(R+n)*T,br=cell(w,x,R-1);c.fillStyle='#3aa7d8';const y=R*T+('_=v'.includes(br)?-26:14);c.beginPath();c.moveTo(X-.5,bt);for(let i=0;i<=T;i+=8)c.lineTo(X+i,y+Math.sin((X+i)*.06+t*.06)*3);c.lineTo(X+T+.5,bt);c.fill();c.fillStyle='#ffffff66';c.fillRect(X+8,y+14+Math.sin(x+t*.05)*3,18,4)}
+ for(let x=x0;x<=x1;x++)for(let R=Math.max(1,y0);R<=y1;R++){const q=cell(w,x,R),X=x*T;if(q=='~'&&cell(w,x,R-1)!='~'){let n=1;while(cell(w,x,R+n)=='~'&&R+n<H)n++;const bt=R+n>=H?H*T+400:(R+n)*T,br=cell(w,x,R-1);c.fillStyle=tx?.vatten||'#3aa7d8';const y=R*T+('_=v'.includes(br)?-26:14);c.beginPath();c.moveTo(X-.5,bt);for(let i=0;i<=T;i+=8)c.lineTo(X+i,y+Math.sin((X+i)*.06+t*.06)*3);c.lineTo(X+T+.5,bt);c.fill();c.fillStyle='#ffffff66';c.fillRect(X+8,y+14+Math.sin(x+t*.05)*3,18,4)}
   if(q=='_'){c.strokeStyle='#fffaf0';c.lineWidth=3;c.setLineDash([8,7]);c.strokeRect(X+3,R*T+3,T-6,15);c.setLineDash([])}}
  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const q=cell(w,x,y),X=x*T,Y=y*T;if(q=='l'){c.fillStyle='#8f5a2e';c.fillRect(X+7,Y,6,T+.5);c.fillRect(X+T-13,Y,6,T+.5);c.fillStyle='#d79a57';for(const k of[5,21,37]){c.beginPath();c.roundRect(X+4,Y+k,T-8,7,3);c.fill()}}
-  if(q=='%'){c.drawImage(SPR.hay,X-3,Y-19,T+6,T+22)}
+  if(q=='%'){c.drawImage(SPR[sk1('hay')||'hay'],X-3,Y-19,T+6,T+22)}
   if(q=='I'){c.fillStyle='#e84a4a';c.fillRect(X+17,Y,14,T+.5);c.fillStyle='#fffaf0';c.fillRect(X+17,Y+14,14,14);if(cell(w,x,y-1)!='I')ci(c,X+24,Y+2,10,'#ffcb3d')}
   if(q=='='){c.fillStyle='#8f5a2e';c.beginPath();c.roundRect(X+.5,Y,T-1,17,5);c.fill();c.fillStyle='#d79a57';c.beginPath();c.roundRect(X+.5,Y,T-1,11,5);c.fill();c.fillStyle='#7a4a24';c.fillRect(X+8,Y+4,3,3);c.fillRect(X+T-11,Y+4,3,3)}
   if(q=='v'){const id=w.gm[y*1000+x];if(w.open[id]){c.fillStyle='#5a4a9e';c.beginPath();c.roundRect(X+.5,Y,T-1,17,5);c.fill();c.fillStyle='#8f7be0';c.beginPath();c.roundRect(X+.5,Y,T-1,11,5);c.fill()}else{if(cell(w,x-1,y)!='v'){let n=1;while(cell(w,x+n,y)=='v')n++;c.fillStyle='#5a4a9e';c.beginPath();c.roundRect(X-2,Y-n*T*.8,15,n*T*.8+8,5);c.fill();c.fillStyle='#8f7be0';c.fillRect(X+1,Y-n*T*.8+4,5,n*T*.8);ci(c,X+5,Y+6,8,'#ffcb3d')}c.strokeStyle='#8f7be0';c.lineWidth=3;c.setLineDash([7,7]);c.strokeRect(X+3,Y+2,T-6,12);c.setLineDash([])}}
@@ -1063,12 +2179,14 @@ function world(c,cw,ch,w,cam,o={}){const l=o.l||{},th=TH[l.th??3],sc=o.sc,VW=cw/
   if(q=='Q'&&cell(w,x,y+1)!=q){c.fillStyle='#5a4a9e';c.fillRect(X,Y-T,T,T*2);['r','b','y'].forEach((k,i)=>{c.save();c.translate(X+11,Y-T+8+i*28);c.scale(.26,.24);pth(c,LK[k][1],LK[k][0]);c.restore()})}
   if(q=='m'&&cell(w,x,y+1)!=q){pth3(c,X,Y)}
   if(q=='1'||q=='2'){const on=solid(w,x,y),k=q=='1'?'#e84a4a':'#3f7fe0';if(on){c.fillStyle=k;c.beginPath();c.roundRect(X+1,Y+1,T-2,T-2,8);c.fill();c.fillStyle='#fff4';c.fillRect(X+7,Y+6,T-14,7);c.fillStyle='#0002';c.fillRect(X+4,Y+T-10,T-8,6);ci(c,X+24,Y+26,5,'#fff9')}else{c.strokeStyle=k;c.lineWidth=3;c.setLineDash([7,6]);c.beginPath();c.roundRect(X+4,Y+4,T-8,T-8,8);c.stroke();c.setLineDash([])}}}
+ if(tx)simbak(c,w,x0,x1,y0,y1,t);
  for(const e of w.E){if(e.x<cam-120||e.x>cam+VW+120||e.y<top-300||e.y>top+VH+300||e.got)continue;const s=(k,z,f=1,dy=0,sq=0)=>{c.save();c.translate(e.x,e.y+dy);c.scale(f*(1+sq*.03),1-sq*.03);c.drawImage(SPR[k],-z/2,-z,z,z);c.restore()};
-  if(e.k=='o')s('star',34,Math.cos(t*.05+e.x)*.3+.8,-6+Math.sin(t*.06+e.x*.02)*3);if(e.k=='k')s('key',36,1,-4+Math.sin(t*.08)*3);if(e.k=='B')s('crate',47,1,.5);if(e.k=='S')s('sheep',66,e.d||1,2+(e.v?-Math.abs(Math.sin(t*.35))*5:0),e.sq||0);if(e.k=='h')s('hay',30,1,1);if(e.k=='g')s('goose',58,e.d,2+(e.fly?Math.sin(t*.7)*5:0));if(e.k=='T')s('tramp',60,1,1,e.sq||0);if(e.k=='i')s('sign',50,1,1);
+  if(e.k=='o')s('star',34,Math.cos(t*.05+e.x)*.3+.8,-6+Math.sin(t*.06+e.x*.02)*3);if(e.k=='k')s('key',36,1,-4+Math.sin(t*.08)*3);if(e.k=='B')s('crate',47,1,.5);if(e.k=='S')s('sheep',66,e.d||1,2+(e.v?-Math.abs(Math.sin(t*.35))*5:0),e.sq||0);if(e.k=='h')s('hay',30,1,1);if(e.k=='g')s(sk1('g')||'goose',58,e.d,2+(e.fly?Math.sin(t*.7)*5:0));if(e.k=='T')s(sk1('T')||'tramp',60,1,1,e.sq||0);if(e.k=='i')s('sign',50,1,1);
   if(e.k=='M'||e.k=='V'){const y=e.y-T;c.fillStyle='#6b4529';c.beginPath();c.roundRect(e.x-48,y,96,22,11);c.fill();c.fillStyle='#a5703d';c.beginPath();c.roundRect(e.x-48,y,96,15,8);c.fill();c.strokeStyle='#c99258';c.lineWidth=2;c.beginPath();c.moveTo(e.x-34,y+7);c.lineTo(e.x-6,y+7);c.moveTo(e.x+4,y+9);c.lineTo(e.x+30,y+9);c.stroke();ci(c,e.x-40,y+10,6,'#e2bd85');ci(c,e.x+40,y+10,6,'#e2bd85');if(e.k=='V'){c.fillStyle='#7ed05f';for(const q of[-26,26]){c.beginPath();c.ellipse(e.x+q,y-2,11,5,q>0?.4:-.4,0,7);c.fill()}}}
   if(e.k=='X'){c.fillStyle='#5b6078';c.beginPath();c.roundRect(e.x-23,e.y-9,46,11,4);c.fill();c.fillStyle=w.sw?'#3f7fe0':'#e84a4a';c.beginPath();c.ellipse(e.x,e.y-(e.in?9:13),17,e.in?6:12,0,3.1416,6.2832);c.fill();c.fillRect(e.x-17,e.y-(e.in?9:13),34,5)}
   if(e.k=='U'){for(let i=0;i<7;i++){const q=(t*2.600+i*39)%272;c.globalAlpha=.5*(1-q/272);c.strokeStyle='#fff';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(e.x-20+i*17%40,e.y-q-14);c.lineTo(e.x-20+i*17%40,e.y-q-34);c.stroke()}c.globalAlpha=1;c.fillStyle='#434a63';c.beginPath();c.roundRect(e.x-30,e.y-10,60,12,5);c.fill();c.fillStyle='#ffcb3d';const z=Math.abs(Math.cos(t*.4))*24;c.beginPath();c.ellipse(e.x,e.y-12,4+z,4,0,0,7);c.fill()}
-  if(e.k=='z'){c.fillStyle='#5b6078';c.beginPath();c.roundRect(e.x-20,e.y-12,40,13,5);c.fill();const v=e.on?.7:-.7;ln(c,e.x,e.y-8,e.x+Math.sin(v)*36,e.y-8-Math.cos(v)*36,7,'#c27a3c');ci(c,e.x+Math.sin(v)*38,e.y-8-Math.cos(v)*38,9,e.on?'#7ed05f':'#ff8f3d')}
+  if(e.k=='e'){c.save();c.translate(e.x,e.y);c.scale(e.d||1,1);spoke(c,e,t);c.restore()}
+  if(e.k=='z'&&tx?.lykta){c.save();ln(c,e.x,e.y,e.x,e.y-54,7,'#434a63');c.fillStyle='#2f3550';c.fillRect(e.x-16,e.y-6,32,7);c.fillStyle=e.on?'#fff6a8':'#5b6078';c.beginPath();c.moveTo(e.x-17,e.y-88);c.lineTo(e.x+17,e.y-88);c.lineTo(e.x+12,e.y-54);c.lineTo(e.x-12,e.y-54);c.fill();c.fillStyle='#434a63';c.beginPath();c.moveTo(e.x-22,e.y-86);c.lineTo(e.x,e.y-104);c.lineTo(e.x+22,e.y-86);c.fill();if(e.on){ci(c,e.x,e.y-68,8+Math.sin(t*.2)*1.5,'#ff8f3d');ci(c,e.x,e.y-66,4,'#ffe27a')}c.restore()}else if(e.k=='z'){c.fillStyle='#5b6078';c.beginPath();c.roundRect(e.x-20,e.y-12,40,13,5);c.fill();const v=e.on?.7:-.7;ln(c,e.x,e.y-8,e.x+Math.sin(v)*36,e.y-8-Math.cos(v)*36,7,'#c27a3c');ci(c,e.x+Math.sin(v)*38,e.y-8-Math.cos(v)*38,9,e.on?'#7ed05f':'#ff8f3d')}
   if(e.k=='j'){ln(c,e.x,e.y-112,e.x,e.y-(e.on?18:42),6,'#d8b06a');c.fillStyle='#8f5a2e';c.beginPath();c.roundRect(e.x-24,e.y-122,48,13,5);c.fill();ci(c,e.x,e.y-(e.on?16:40),11,e.on?'#7ed05f':'#3f7fe0');ci(c,e.x,e.y-(e.on?16:40),5,'#fffaf0')}
   if(e.k=='y'){c.fillStyle='#5b6078';c.beginPath();c.roundRect(e.x-27,e.y-5,54,8,3);c.fill();c.fillStyle=e.on?'#7ed05f':'#ffcb3d';c.beginPath();c.roundRect(e.x-23,e.y-(e.on?6:11),46,8,4);c.fill();if(!e.on)paw(c,e.x,e.y-28+Math.sin(t*.08)*2,.9,'#ffcb3d')}
   if(e.k=='P'){c.fillStyle='#5b6078';c.beginPath();c.roundRect(e.x-24,e.y-5,48,8,3);c.fill();c.fillStyle='#e84a4a';c.beginPath();c.roundRect(e.x-19,e.y-(e.on?6:12),38,9,4);c.fill()}
@@ -1078,13 +2196,15 @@ function world(c,cw,ch,w,cam,o={}){const l=o.l||{},th=TH[l.th??3],sc=o.sc,VW=cw/
   if(e.k=='A'&&w.E[w.L.ride]!=e){c.save();c.translate(e.x,e.y+1);c.scale(e.d||1,1);atv(c,{t});c.restore()}
   if(e.k=='O'){const Y=e.y;if(e.vr=='d'){c.fillStyle='#7c2119';c.beginPath();c.roundRect(e.x-32,Y-84,64,84,[10,10,0,0]);c.fill();c.fillStyle='#2a1a14';c.beginPath();c.roundRect(e.x-25,Y-76,50,76,[7,7,0,0]);c.fill();c.fillStyle='#ffcb3d22';c.fillRect(e.x-25,Y-30,50,30)}else if(e.vr=='b'){c.fillStyle='#2a2140';c.beginPath();c.ellipse(e.x,Y-34,30,10,0,0,7);c.fill();c.fillStyle='#a9afc3';c.beginPath();c.roundRect(e.x-36,Y-34,72,34,6);c.fill();c.fillStyle='#8d95ad';for(const [a,b] of[[-30,-28],[-6,-28],[18,-28],[-18,-14],[6,-14]])c.fillRect(e.x+a,Y+b,16,8);ln(c,e.x-32,Y-34,e.x-32,Y-84,6,'#8f5a2e');ln(c,e.x+32,Y-34,e.x+32,Y-84,6,'#8f5a2e');pth4(c,e.x,Y)}else{c.fillStyle='#8d88a8';c.beginPath();c.ellipse(e.x,Y-26,48,56,0,3.14,0);c.lineTo(e.x+48,Y);c.lineTo(e.x-48,Y);c.fill();c.fillStyle='#a7a2c2';c.beginPath();c.ellipse(e.x-10,Y-34,34,42,0,3.14,0);c.fill();c.fillStyle='#1d1933';c.beginPath();c.ellipse(e.x,Y-22,30,42,0,3.14,0);c.lineTo(e.x+30,Y);c.lineTo(e.x-30,Y);c.fill()}
    if(Math.abs(w.L.x-e.x)<150&&Math.abs(w.L.y-e.y)<60){c.save();c.translate(e.x,Y-104+Math.sin(t*.1)*5);pth(c,'M-14-10H14L0 10Z','#ffcb3d');c.restore()}}
-  if(e.k=='w'){c.save();c.translate(e.x,e.y-14);c.scale(e.d||1,1);c.globalAlpha=.7;const z=Math.sin(t*1.3)*7;c.fillStyle='#e8f7ff';c.beginPath();c.ellipse(-3,-13+z*.3,8,12,-.5,0,7);c.ellipse(7,-13-z*.3,7,11,.4,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#ffcb3d';c.beginPath();c.ellipse(0,0,17,11,0,0,7);c.fill();c.fillStyle='#2a2140';c.fillRect(-8,-10,5,20);c.fillRect(1,-11,5,21);pth(c,'M-16-3L-25 0L-16 3Z','#2a2140');ci(c,11,-2,3,'#fff');ci(c,12,-2,1.7,'#21120c');ln(c,7,-7,13,-6,2,'#2a2140');c.restore()}
+  if(e.k=='w'){c.save();c.translate(e.x,e.y-14);c.scale(e.d||1,1);if(tx?.geting){tx.geting(c,e,t);c.restore();continue}c.globalAlpha=.7;const z=Math.sin(t*1.3)*7;c.fillStyle='#e8f7ff';c.beginPath();c.ellipse(-3,-13+z*.3,8,12,-.5,0,7);c.ellipse(7,-13-z*.3,7,11,.4,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#ffcb3d';c.beginPath();c.ellipse(0,0,17,11,0,0,7);c.fill();c.fillStyle='#2a2140';c.fillRect(-8,-10,5,20);c.fillRect(1,-11,5,21);pth(c,'M-16-3L-25 0L-16 3Z','#2a2140');ci(c,11,-2,3,'#fff');ci(c,12,-2,1.7,'#21120c');ln(c,7,-7,13,-6,2,'#2a2140');c.restore()}
   if(e.k=='F'){ci(c,e.x,e.y-30,46+Math.sin(t*.06)*4,'#fff6c266');s('chest',64,1,1);if(w.need&&w.q<w.need){ci(c,e.x,e.y-86,24,'#fffaf0');c.fillStyle='#2a2140';c.font='800 21px "Baloo 2",sans-serif';c.textAlign='center';c.fillText(w.q+'/'+w.need,e.x,e.y-79);c.textAlign='left'}}}
  if(o.dogs)for(const d of o.dogs){c.save();c.translate(d.x,d.y);c.scale(d.f*(d.s||1),d.s||1);d.d(c,d);c.restore()}
  if(!o.noL){const L=w.L;if(!(L.inv>0&&t%10<4)){c.save();c.translate(L.x,L.y+1);c.scale(L.f,1);if(L.ride!=null){const j=L.gr?Math.sin(L.x*.16)*Math.min(1.5,Math.abs(L.vx)*.006):0;c.rotate(L.gr?0:Math.max(-.3,Math.min(.3,L.vy*.0004)));c.translate(0,j);atv(c,{ph:L.x*L.f,t,lana:1})}else if(L.cl&&!L.gr)lana(c,{ph:L.ph,run:1,push:1,t});else lana(c,{ph:L.ph,run:L.gr&&Math.abs(L.vx)>20,air:!L.gr,push:L.push,t});c.restore();if(L.key)c.drawImage(SPR.key,L.x-14,L.y-112+Math.sin(t*.1)*3,28,28)}}
+ if(tx)simbak(c,w,x0,x1,y0,y1,t,1);
+ if(tx?.mork&&!o.ljust){c.save();c.translate(cam,0);morker(c,VW,VH,top,cam,w,o,tx.mork);c.restore()}
  {const P=o.pick,al=P?[[P.d,P.J]]:o.jb||[],n={};for(const [d,J] of al)J.forEach((j,i)=>{const k=j.k+(j.i??j.c),of=d=='c'&&n[k]?26:0;n[k]=1;const x=j.x+of,y=j.y-(j.k=='j'?146:j.k=='m'?118:78)+Math.sin(t*.09+i)*3,R=P?(P.i==i?34:30)+Math.sin(performance.now()*.008)*3:15;if(P)ci(c,j.x,j.y-50,R+16,'#ffffff55');const X=P?j.x:x,Y=P?j.y-50:y;ci(c,X,Y,R+3,'#fffaf0');ci(c,X,Y,R,d=='p'?'#ff8f3d':'#3f7fe0');paw(c,X,Y,R/15*.8,'#fff')})}
  for(const p of o.fx||[]){c.globalAlpha=Math.max(0,p.l/p.L);ci(c,p.x,p.y,p.r,p.c)}c.globalAlpha=1;if(o.sniff){const {x,y}=o.sniff,L=w.L,a=Math.atan2(y-(L.y-30),x-L.x),D=Math.hypot(x-L.x,y-L.y);for(let i=1;i<=5;i++){const r=50+i*34;if(r>D)break;c.save();c.translate(L.x+Math.cos(a)*r,L.y-30+Math.sin(a)*r);c.rotate(a+1.57);c.globalAlpha=(Math.sin(t*.15-i)>-.2?1:.45);ci(c,0,3,8,'#fff');for(const [p,q] of[[-9,-6],[-3,-11],[4,-11],[10,-6]])ci(c,p,q,3.6,'#fff');ci(c,0,3,6,'#ff8f3d');for(const [p,q] of[[-9,-6],[-3,-11],[4,-11],[10,-6]])ci(c,p,q,2.4,'#ff8f3d');c.restore()}c.globalAlpha=1}
- c.restore();if(o.dark>0){const x=(w.L.x-cam),y=w.L.y-36,G=c.createRadialGradient(x,y,120,x,y,430);G.addColorStop(0,'#0d0a2000');G.addColorStop(1,'#0d0a20');c.globalAlpha=o.dark*.62;c.fillStyle=G;c.fillRect(0,top,VW+2,VH+2);c.globalAlpha=1}if(l.th==6&&!(o.dark>.5)){c.fillStyle='#ffffffd9';for(let i=0;i<70;i++){const x=((i*97-cam*(.3+i%3*.25)+Math.sin(t*.02+i)*16)%(VW+20)+VW+20)%(VW+20),y=top+((i*61+t*(.7+i%3*.35))%(VH+10));c.beginPath();c.arc(x,y,1.600+i%3,0,7);c.fill()}}}
+ c.restore();if(o.dark>0&&!tx?.mork&&!l.hav){const x=(w.L.x-cam),y=w.L.y-36,G=c.createRadialGradient(x,y,120,x,y,430);G.addColorStop(0,'#0d0a2000');G.addColorStop(1,'#0d0a20');c.globalAlpha=o.dark*.62;c.fillStyle=G;c.fillRect(0,top,VW+2,VH+2);c.globalAlpha=1}if(l.th==6&&!(o.dark>.5)){c.fillStyle='#ffffffd9';for(let i=0;i<70;i++){const x=((i*97-cam*(.3+i%3*.25)+Math.sin(t*.02+i)*16)%(VW+20)+VW+20)%(VW+20),y=top+((i*61+t*(.7+i%3*.35))%(VH+10));c.beginPath();c.arc(x,y,1.600+i%3,0,7);c.fill()}}}
 const paw=(c,x,y,z,k)=>{ci(c,x,y+3*z,6*z,k);for(const [p,q] of[[-9,-5],[-3,-10],[4,-10],[10,-5]])ci(c,x+p*z,y+q*z,2.9*z,k)};
 const pth4=(c,x,Y)=>{c.fillStyle='#e84a4a';c.beginPath();c.moveTo(x-46,Y-80);c.lineTo(x,Y-112);c.lineTo(x+46,Y-80);c.fill()};
 const pth2=(c,x,gy)=>{c.fillStyle='#fff';c.beginPath();c.ellipse(x,gy-10,150,20,0,0,7);c.fill();c.fillStyle='#4db6dd';c.beginPath();c.ellipse(x,gy-12,134,14,0,0,7);c.fill();ci(c,x-40,gy-20,17,'#ff6b9a');ci(c,x-40,gy-20,8,'#4db6dd')};
@@ -1098,7 +2218,7 @@ function play(n,own,fresh){stop();const my=tok,l=own||LV[n];view={s:own?'editor'
  const I={},tr={p:{x:w.L.x-30,y:w.L.y,f:1},c:{x:w.L.x-62,y:w.L.y,f:1}};
  app.innerHTML=`<canvas id="cv"></canvas><div class="top"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><button class="b i" id="re" aria-label="Börja om banan">${IC.re}</button><div class="tip"><span id="tip" role="status"></span></div><div class="st">${svg('0 0 100 100',star)}<span id="sc">${w.stars}</span></div></div>${own?'':`<div class="hud"><span id="ck"></span>${w.need?`<span id="qk"></span>`:''}</div>`}
  <button class="b go" id="fix" hidden></button><div class="pad" id="lr" aria-label="Gå">${`<i>${IC.L}</i><i>${IC.R}</i>`}</div><div class="pad" id="rt"><button class="dog" id="a1" aria-label="${esc(S.valp)} hämtar"></button><button class="dog" id="a2" aria-label="${esc(S.collie)} vallar"></button><button id="jp">Hopp</button></div>`;
- $('#a1').append(icon(g=>puppy(g),2.5,38,96));$('#a2').append(icon(g=>collie(g),1.75,40,98));
+ $('#a1').append(icon(g=>puppy(g,{fint:null}),2.5,38,96));$('#a2').append(icon(g=>collie(g),1.75,40,98));
  const cc=document.createElement('canvas');cc.width=cc.height=80;{const q=cc.getContext('2d');q.translate(34,72);q.scale(2,2);chick(q)}const cu=cc.toDataURL(),hud=()=>{const a=$('#ck'),b=$('#qk');if(a)a.innerHTML=[0,1,2].map(i=>`<img src="${cu}" alt="" class="${(w.ch|S.ch[n])>>i&1?'':'no'}">`).join('');if(b)b.innerHTML=`<img src="${SPR[l.q.s].toDataURL()}" alt=""> ${w.q}/${w.need}`};hud();setTimeout(()=>my==tok&&hud(),300);
  const tip=(t,sp=1)=>{t=nm(t);$('#tip').textContent=t;tipT=420;if(sp)speak(t)};tip(own?'Din egen bana! Hitta kistan.':mid?'Välkommen tillbaka! Du fortsätter där du var.':l.q?l.n+'! Hitta '+l.q.need+' '+l.q.n+' och kistan.':l.n+'! Hitta kistan och kycklingarna.',0);
  $('#hm').onclick=()=>{click();keep();own?editor():map()};$('#re').onclick=()=>{click();ask()};const ask=()=>{if(own)return play(n,own);pause=1;off();const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card"><h2>Börja om?</h2><p>Då börjar du från början på banan.</p><div class="row"><button class="b go" id="ja">Fortsätt spela</button><button class="b" id="om">Börja om</button></div></div>`;app.append(o);$('#ja').onclick=()=>{click();o.remove();pause=0};$('#om').onclick=()=>{click();setMid(null);play(n,own,1)}};
@@ -1114,7 +2234,7 @@ function play(n,own,fresh){stop();const my=tok,l=own||LV[n];view={s:own?'editor'
  const kd=e=>{if(my!=tok){removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',off);return}if(pick){const n=pick.J.length;if(e.key=='ArrowRight')pick.i=(pick.i+1)%n;else if(e.key=='ArrowLeft')pick.i=(pick.i+n-1)%n;else if(e.key=='Enter'||e.key==' ')pickGo(pick.J[pick.i]);else if('zx12'.includes(e.key)||e.key=='Escape')pickOff();else return;e.preventDefault();return}if(pause)return;const k=K[e.key];if(k){e.preventDefault();if(k=='j'&&!I.j)I.jp=1;I[k]=1}if(!e.repeat){if(e.key=='z'||e.key=='1')dog('a1');if(e.key=='x'||e.key=='2')dog('a2');if(e.key=='Enter'&&w.near&&e.target.tagName!='BUTTON')$('#fix').click()}},ku=e=>{const k=K[e.key];if(k)I[k]=0};
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',off);
  const puff=(x,y,n,c,v=2)=>{for(let i=0;i<n;i++)fx.push({x,y,vx:(Math.random()-.5)*v*2,vy:-Math.random()*v-.5,r:2+Math.random()*4,l:30,L:30,c})};
- const EV={pick:start,spak:()=>{tone(260,390,520);tip('Klick! Något öppnades.',0)},jump:()=>{tone(420,560);puff(w.L.x,w.L.y,5,'#fff9')},land:()=>puff(w.L.x,w.L.y,4,'#fff7',1.5),chick:(x,y)=>{if(!own){S.ch[n]=(S.ch[n]||0)|w.ch;save()}tone(1200,1500,1300,1700);puff(x,y,14,'#ffe27a',3);hud();const k=bits(w.ch);tip(k==3?'Alla tre kycklingar är hittade!':'Pip! Du hittade en kyckling. '+(3-k)+' kvar.')},quest:(x,y)=>{tone(660,880,1320);puff(x,y,14,'#fff6c2',3);hud();tip(w.q>=w.need?'Alla '+l.q.n+' är hittade! Gå till kistan.':'Du hittade '+w.q+' av '+w.need+' '+l.q.n+'.')},locked:()=>tip('Kistan är låst. Du behöver '+(w.need-w.q)+' '+l.q.n+' till. Tryck på {valp} så nosar hon.'),smash:(x,y)=>{tone(160,220,140);puff(x,y,22,'#f0c755',5)},ramp:()=>{tone(400,600,900);puff(w.L.x,w.L.y,10,'#ffcb3d',3)},on:()=>{tone(180,240,320);tip('Brum! Håll in pilen för att gasa.',0)},off:b=>{tone(320,220);if(b)tip('Hit men inte längre med fyrhjulingen. Nu går Lana.',0)},pop:(x,y)=>{tone(700,300);puff(x,y,10,'#ffcb3d')},port:()=>{tone(300,240,190);fade=1;cy=null;hist=[];const L=w.L;tr.p.x=L.x-30;tr.c.x=L.x-62;tr.p.y=tr.c.y=L.y;cam=-1e9},sniff:(x,y,k)=>{nose={x,y,t:200};tone(900,1050);tip({q:'{valp} känner lukten av '+(l.q?.n||'något')+'! Följ spåren.',c:'{valp} hör en kyckling! Följ spåren.',F:'{valp} visar vägen till kistan.'}[k],0)},star:(x,y)=>{tone(880,1180);puff(x,y,7,'#ffcb3d');$('#sc').textContent=w.stars},key:()=>{tone(660,880,1100);tip('Du har en nyckel! Gå till dörren med låset.',0)},open:()=>{tone(392,523,659);tip('Det öppnades!',0)},boing:()=>tone(300,500,800),switch:()=>tone(620,420),honk:()=>tone(260,220),splash:(x,y)=>{tone(500,300,200);puff(x,y-34,16,'#bfeaff',5)},help:()=>tip('Plask! {collie} hjälpte dig upp. Prova igen.',0),baa:()=>tone(330,300,330),yip:()=>tone(900,1050),woof:()=>tone(240,200),dig:(x,y)=>{tone(180,160,180);puff(x,y-30,18,'#6b4529',5)},tip:i=>l.tips?.[i]&&tip(l.tips[i]),say:t=>tip(t,0),win:()=>{setMid(null);setTimeout(()=>my==tok&&win(n,own,w),500)}};
+ const EV={pick:start,spak:()=>{tone(260,390,520);tip('Klick! Något öppnades.',0)},jump:()=>{tone(420,560);puff(w.L.x,w.L.y,5,'#fff9')},land:()=>puff(w.L.x,w.L.y,4,'#fff7',1.5),chick:(x,y)=>{if(!own){S.ch[n]=(S.ch[n]||0)|w.ch;save()}tone(1200,1500,1300,1700);puff(x,y,14,'#ffe27a',3);hud();const k=bits(w.ch);tip(k==3?'Alla tre kycklingar är hittade!':'Pip! Du hittade en kyckling. '+(3-k)+' kvar.')},quest:(x,y)=>{tone(660,880,1320);puff(x,y,14,'#fff6c2',3);hud();tip(w.q>=w.need?'Alla '+l.q.n+' är hittade! Gå till kistan.':'Du hittade '+w.q+' av '+w.need+' '+l.q.n+'.')},locked:()=>tip('Kistan är låst. Du behöver '+(w.need-w.q)+' '+l.q.n+' till. Tryck på {valp} så nosar hon.'),smash:(x,y)=>{tone(160,220,140);puff(x,y,22,'#f0c755',5)},ramp:()=>{tone(400,600,900);puff(w.L.x,w.L.y,10,'#ffcb3d',3)},on:()=>{tone(180,240,320);tip('Brum! Håll in pilen för att gasa.',0)},off:b=>{tone(320,220);if(b)tip('Hit men inte längre med fyrhjulingen. Nu går Lana.',0)},pop:(x,y)=>{tone(700,300);puff(x,y,10,'#ffcb3d')},port:()=>{tone(300,240,190);fade=1;cy=null;hist=[];const L=w.L;tr.p.x=L.x-30;tr.c.x=L.x-62;tr.p.y=tr.c.y=L.y;cam=-1e9},sniff:(x,y,k)=>{nose={x,y,t:200};tone(900,1050);tip({q:'{valp} känner lukten av '+(l.q?.n||'något')+'! Följ spåren.',c:'{valp} hör en kyckling! Följ spåren.',F:'{valp} visar vägen till kistan.'}[k],0)},star:(x,y)=>{tone(880,1180);puff(x,y,7,'#ffcb3d');$('#sc').textContent=w.stars},key:()=>{tone(660,880,1100);tip('Du har en nyckel! Gå till dörren med låset.',0)},open:()=>{tone(392,523,659);tip('Det öppnades!',0)},boing:()=>tone(300,500,800),switch:()=>tone(620,420),honk:()=>tone(260,220),splash:(x,y)=>{tone(500,300,200);puff(x,y-34,16,'#bfeaff',5)},help:()=>tip('Plask! {collie} hjälpte dig upp. Prova igen.',0),baa:()=>tone(330,300,330),yip:()=>tone(900,1050),woof:()=>tone(240,200),dig:(x,y)=>{tone(180,160,180);puff(x,y-30,18,'#6b4529',5)},tip:i=>l.tips?.[i]&&tip(l.tips[i]),say:t=>{const x=TX[l.th]?.text;tip(x?.gas&&t.includes('gåsen')?x.gas:x?.geting&&t.includes('getingen')?x.geting:t,0)},bu:()=>{tone(520,440,370,440)},plums:(x,y)=>{tone(380,240);puff(x,y-34,14,'#dffaff',4)},win:()=>{setMid(null);setTimeout(()=>my==tok&&win(n,own,w),500)}};
  $('#fix').onclick=()=>{if(!w.near||pause)return;const q=w.near;if('port ride off'.includes(q[0])){act(w,q);return}pause=1;off();const dn=ok=>{pause=0;$('.ov')?.remove();if(ok){act(w,q);tone(523,659,784);tip('Snyggt löst!',0)}};q[0]=='gap'?bridge(w,q,l.pl?.[q[1]],dn):puzzle(l.lk?.[q[1]],dn)};
  const cv=$('#cv'),c=cv.getContext('2d');let last=0,acc=0,was='';
  const fr=ts=>{if(my!=tok)return;requestAnimationFrame(fr);const d=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*d),Hh=Math.round(cv.clientHeight*d);if(cv.width!=W||cv.height!=Hh){cv.width=W;cv.height=Hh}
@@ -1143,9 +2263,9 @@ function lock([a,b],dn){let f='';const o=document.createElement('div');o.classNa
   $$('.pk',o).forEach(q=>q.onclick=()=>{const k=q.dataset.k;if(b[f.length]!=k){tone(240,190);draw('Nästan! Säg färgerna högt: '+[...a].map(c=>LK[c][2]).join(', ')+' …');$('.card',o).classList.add('shake');return}f+=k;tone(500+f.length*90);if(f==b){draw('Klick! Låset öppnas.');$$('button',o).forEach(b=>b.disabled=true);setTimeout(()=>dn(1),650)}else draw('Ja! Och sedan?')});$('#cl',o).onclick=()=>dn(0)};draw();speak('Vad kommer sedan i mönstret?')}
 /* nya hattar när man har hittat tillräckligt många kycklingar */
 function nyHatt(){const k=chSum(),h=HATS.filter(q=>q[2]&&q[2]<=k).at(-1);if(!h||(S.hl||0)>=h[2])return '';S.hl=h[2];save();return ' Ny hatt till Lana: '+h[1].toLowerCase()+'! Den finns under Figurer.'}
-function win(n,own,w){const nw=!own&&!S.done[n];if(!own){S.done[n]=1;S.best[n]=Math.max(S.best[n]||0,w.stars);S.ch[n]=(S.ch[n]||0)|w.ch;save()}const last=own||n==9||n==LV.length-1,o=document.createElement('div');o.className='ov';
- o.innerHTML=Array.from({length:34},(_,i)=>`<i class="cf" style="left:${i*37%100}%;background:${['#ffcb3d','#e84a4a','#4fae57','#3f8fd0','#ff7fa3'][i%5]};animation-delay:${i%9*.12}s"></i>`).join('')+`<div class="card"><h2>${own?'Du klarade din egen bana!':nw?LV[n].part+(n>9?' till luftballongen!':' till idrottsplatsen!'):'Bra gjort, Lana!'}</h2><p>${w.tot?`Du hittade ${w.stars} av ${w.tot} stjärnor${own?'':' och '+bits(S.ch[n]||0)+' av 3 kycklingar'}.${nyHatt()}`:esc(nm('{valp} och {collie} är stolta över dig.'))}</p>${own?'':n>9?ballong():arena()}${nw&&UPPN.some(u=>u[1]==n)?`<p class="nm">Nytt uppdrag på kartan: ${UPPN.find(u=>u[1]==n)[2]}!</p>`:''}<div class="row"><button class="b" id="wm">${own?'Bygg vidare':'Kartan'}</button><button class="b go" id="wn">${own?'Spela igen':last?n==9?'Till matchen!':'Skatten!':AFTER[n]?'Minispel!':'Nästa bana'}</button></div></div>`;app.append(o);tone(523,659,784,1047);speak(own?'Du klarade din egen bana!':nw?LV[n].part+(n>9?' till luftballongen!':' till idrottsplatsen!'):'Bra gjort, Lana!');
- $('#wm').onclick=()=>{click();own?editor():map()};$('#wn').onclick=()=>{click();own?play(null,own):last?n==9?plan():skatten():AFTER[n]?mini(AFTER[n],{next:n+1}):play(n+1)}}
+function win(n,own,w){const nw=!own&&!S.done[n];if(!own){S.done[n]=1;S.best[n]=Math.max(S.best[n]||0,w.stars);S.ch[n]=(S.ch[n]||0)|w.ch;save()}const v=n/10|0,last=own||n%10==9||n==LV.length-1,tl=own?'':[' till idrottsplatsen!',' till luftballongen!',' lyser upp natten!',' till strandfesten!'][v],o=document.createElement('div');o.className='ov';
+ o.innerHTML=Array.from({length:34},(_,i)=>`<i class="cf" style="left:${i*37%100}%;background:${['#ffcb3d','#e84a4a','#4fae57','#3f8fd0','#ff7fa3'][i%5]};animation-delay:${i%9*.12}s"></i>`).join('')+`<div class="card"><h2>${own?'Du klarade din egen bana!':nw?LV[n].part+tl:'Bra gjort, Lana!'}</h2><p>${w.tot?`Du hittade ${w.stars} av ${w.tot} stjärnor${own?'':' och '+bits(S.ch[n]||0)+' av 3 kycklingar'}.${nyHatt()}`:esc(nm('{valp} och {collie} är stolta över dig.'))}</p>${own?'':[arena,ballong,natten,strandfest][v]()}${nw&&UPPN.some(u=>u[1]==n)?`<p class="nm">Nytt uppdrag på kartan: ${UPPN.find(u=>u[1]==n)[2]}!</p>`:''}<div class="row"><button class="b" id="wm">${own?'Bygg vidare':'Kartan'}</button><button class="b go" id="wn">${own?'Spela igen':last?n==9?'Till matchen!':n==19?'Skatten!':n==29?'Ballongen lyfter!':n==39?'Till festen!':'Kartan':AFTER[n]?'Minispel!':'Nästa bana'}</button></div></div>`;app.append(o);tone(523,659,784,1047);speak(own?'Du klarade din egen bana!':nw?LV[n].part+tl:'Bra gjort, Lana!');
+ $('#wm').onclick=()=>{click();own?editor():map()};$('#wn').onclick=()=>{click();own?play(null,own):last?n==9?plan():n==19?skatten():n==29?nattslut():n==39?festslut():map():AFTER[n]?mini(AFTER[n],{next:n+1}):play(n+1)}}
 
 
 /* ================= KOJAN ================= */
@@ -1178,7 +2298,7 @@ const ballong=g=>{const d=i=>!!S.done[10+i],X=[150,220,290,350,410,470,540,600];
  <path d="M325 446h100l-9 66q-1 8-9 8h-64q-8 0-9-8z" ${d(0)?'fill="#c98b4b"':'fill="#ffffff55" stroke="#2a214066" stroke-width="3" stroke-dasharray="9 8"'}/>${d(0)?'<path d="M320 442h110v13H320z" fill="#8f5a2e"/><path d="M333 474h84M336 494h78M350 456v62M375 456v62M400 456v62" stroke="#8f5a2e" stroke-width="4"/>':''}${g?`<image href="${g}" x="317" y="388" width="116" height="64"/><path d="M320 442h110v13H320z" fill="#8f5a2e"/>`:''}`)};
 /* slutet på värld 2: ballongen lyfter med hela gänget och skatten */
 function skatten(){stop();view={s:'map'};const gang=document.createElement('canvas');gang.width=360;gang.height=200;{const c=gang.getContext('2d'),z=(x,s,q)=>{c.save();c.translate(x,196);c.scale(s,s);q(c);c.restore()};z(180,2.3,c=>lana(c,{t:20}));z(80,2,c=>collie(c));z(280,2.5,c=>puppy(c))}
- const n=LV.length,alla=LV.every((_,i)=>S.done[i]);app.innerHTML=`<div class="pg" style="background:#8fd3f0;overflow:hidden"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>${alla?'Luftballongen är klar! Lana, '+esc(S.valp)+' och '+esc(S.collie)+' flyger hem med skatten.':'Några delar till ballongen fattas än.'}</div></div>${alla?Array.from({length:30},(_,i)=>`<i class="cf" style="left:${i*37%100}%;background:${KC[i%7]};animation-delay:${i%9*.12}s"></i>`).join(''):''}<div class="${alla?'fly':''}" style="flex:1;min-height:0;display:grid;place-items:center">${ballong(alla?gang.toDataURL():'').replace('<svg ','<svg style="height:76vh;max-width:96vw" ')}</div></div>`;$('#hm').onclick=()=>{click();map()};if(alla){tone(523,659,784,1047,1319);speak('Luftballongen är klar!')}}
+ const n=LV.length,alla=LV.slice(0,20).every((_,i)=>S.done[i]);app.innerHTML=`<div class="pg" style="background:#8fd3f0;overflow:hidden"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>${alla?'Luftballongen är klar! Lana, '+esc(S.valp)+' och '+esc(S.collie)+' flyger hem med skatten.':'Några delar till ballongen fattas än.'}</div></div>${alla?Array.from({length:30},(_,i)=>`<i class="cf" style="left:${i*37%100}%;background:${KC[i%7]};animation-delay:${i%9*.12}s"></i>`).join(''):''}<div class="${alla?'fly':''}" style="flex:1;min-height:0;display:grid;place-items:center">${ballong(alla?gang.toDataURL():'').replace('<svg ','<svg style="height:76vh;max-width:96vw" ')}</div></div>`;$('#hm').onclick=()=>{click();map()};if(alla){tone(523,659,784,1047,1319);speak('Luftballongen är klar!')}}
 /* ---------- festen: en ny sak för varje klarad bana ---------- */
 const FI=[
  `<path d="M20 500V400L130 330L240 400V500Z" fill="#fffaf0"/><path d="M20 400L130 330L240 400L222 418L204 400L186 418L168 400L149 418L130 400L111 418L92 400L74 418L56 400L38 418Z" fill="#e84a4a"/><path d="M92 500V430Q130 400 168 430V500Z" fill="#8f2f3a"/><path d="M130 330V302L156 311L130 320" fill="#ffcb3d" stroke="#8a5a33" stroke-width="4"/>`,
@@ -1217,9 +2337,9 @@ const arena=()=>svg('0 0 1000 560',`<rect width="1000" height="560" rx="24" fill
 function plan(){stop();view={s:'koja'};const n=Object.keys(S.done).filter(i=>i<10).length;app.innerHTML=`<div class="pg" style="background:#8fd3f0"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>${n>9?'Idrottsplatsen är klar! Nu kan matchen börja.':'Idrottsplatsen: varje bana ger en ny sak. '+n+' av 10.'}</div></div><div id="kj">${arena().replace('<svg ','<svg style="width:100%;height:100%" ')}</div><div class="foot" style="position:static;padding:10px"><button class="b go" id="lc">Lagcupen</button><button class="b" id="kk">Kojan</button></div></div>`;$('#hm').onclick=()=>{click();map()};$('#lc').onclick=()=>{click();lcup()};$('#kk').onclick=()=>{click();koja()}}
 /* ================= LANA OCH HUNDARNA ================= */
 function look(){stop();view={s:'look'};const HR=['#7a4a2b','#3a2620','#1f1b26','#d9a441','#b5522b','#f0d58a'],TP=['#ff6b5e','#8f62cc','#3f8fd0','#4fae57','#ff7fa3','#ffb02e'],LG=['#3d5a9e','#4a4458','#2f7a5c','#a8468a'];
- app.innerHTML=`<div class="pg" style="background:#ffd9a8"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>Så här ser gänget ut!</div></div><div class="mk"><canvas id="lk" width="840" height="620"></canvas><div>${[['hair','Hår',HR],['top','Tröja',TP],['legs','Byxor',LG]].map(([k,t,a])=>`<b>${t}</b><div class="sw">${a.map((c,i)=>`<button data-k="${k}" data-c="${c}" style="background:${c}" aria-label="${t} ${i+1}"></button>`).join('')}</div>`).join('')}<div class="sw">${['Hästsvans','Utsläppt','Flätor'].map((t,i)=>`<button class="t" data-k="st" data-c="${i}">${t}</button>`).join('')}</div><b>Hatt</b> <span>${chSum()} av ${LV.length*3+LV3.length*3} kycklingar hittade</span><div class="sw">${HATS.map(([k,t,q])=>{const no=k=='gk'?!S.gk:chSum()<q;return `<button class="t" ${no?'disabled style="opacity:.45"':''} data-k="hat" data-c="${k}">${no?t+(k=='gk'?' (Guldvärlden)':' (vid '+q+')'):t}</button>`}).join('')}</div><label>Labradoodlens namn<input id="n1" maxlength="12" autocomplete="off" value="${esc(S.valp)}"></label><label>Border colliens namn<input id="n2" maxlength="12" autocomplete="off" value="${esc(S.collie)}"></label></div><canvas id="fk" width="840" height="560"></canvas><div>${[['pap','Pappa'],['mam','Mamma']].map(([p,t])=>`<b>${t}: hår</b><div class="sw">${[...HR,'#b9b4b0'].map((c,i)=>`<button data-f="${p}" data-p="hair" data-c="${c}" style="background:${c}" aria-label="${t} hår ${i+1}"></button>`).join('')}${p=='pap'?'<button class="t" data-f="pap" data-p="beard">Skägg</button>':''}</div><b>${t}: tröja</b><div class="sw">${[...TP,'#2a2140'].map((c,i)=>`<button data-f="${p}" data-p="top" data-c="${c}" style="background:${c}" aria-label="${t} tröja ${i+1}"></button>`).join('')}</div>`).join('')}</div></div></div>`;
+ app.innerHTML=`<div class="pg" style="background:#ffd9a8"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>Så här ser gänget ut!</div></div><div class="mk"><canvas id="lk" width="840" height="620" style="position:sticky;top:0;align-self:start"></canvas><div>${[['hair','Hår',HR],['top','Tröja',TP],['legs','Byxor',LG]].map(([k,t,a])=>`<b>${t}</b><div class="sw">${a.map((c,i)=>`<button data-k="${k}" data-c="${c}" style="background:${c}" aria-label="${t} ${i+1}"></button>`).join('')}</div>`).join('')}<div class="sw">${['Hästsvans','Utsläppt','Flätor'].map((t,i)=>`<button class="t" data-k="st" data-c="${i}">${t}</button>`).join('')}</div><b>Hatt</b> <span>${chSum()} av ${LV.length*3+LV3.length*3} kycklingar hittade</span><div class="sw">${HATS.map(([k,t,q])=>{const no=k=='gk'?!S.gk:chSum()<q;return `<button class="t" ${no?'disabled style="opacity:.45"':''} data-k="hat" data-c="${k}">${no?t+(k=='gk'?' (Guldvärlden)':' (vid '+q+')'):t}</button>`}).join('')}</div><b>${esc(S.valp)} har på sig</b> <span>${fintVunna()?'':'Vinn fina saker genom att frisera '+esc(S.valp)+' i klockspelet på stallet!'}</span><div class="sw">${fintVunna()?['Inget',...FINT.map(f=>f[0])].map((t,i)=>`<button class="t" ${i>fintVunna()?'disabled style="opacity:.45"':''} data-h="${i-1}">${i>fintVunna()?t+' (klockspelet)':t}</button>`).join(''):''}</div><label>Labradoodlens namn<input id="n1" maxlength="12" autocomplete="off" value="${esc(S.valp)}"></label><label>Border colliens namn<input id="n2" maxlength="12" autocomplete="off" value="${esc(S.collie)}"></label></div><canvas id="fk" width="840" height="560"></canvas><div>${[['pap','Pappa'],['mam','Mamma']].map(([p,t])=>`<b>${t}: hår</b><div class="sw">${[...HR,'#b9b4b0'].map((c,i)=>`<button data-f="${p}" data-p="hair" data-c="${c}" style="background:${c}" aria-label="${t} hår ${i+1}"></button>`).join('')}${p=='pap'?'<button class="t" data-f="pap" data-p="beard">Skägg</button>':''}</div><b>${t}: tröja</b><div class="sw">${[...TP,'#2a2140'].map((c,i)=>`<button data-f="${p}" data-p="top" data-c="${c}" style="background:${c}" aria-label="${t} tröja ${i+1}"></button>`).join('')}</div>`).join('')}</div></div></div>`;
  const fd=()=>{const c=$('#fk').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,840,560);c.fillStyle='#7cc255';c.beginPath();c.ellipse(420,515,330,38,0,0,7);c.fill();[['pap',280],['mam',560]].forEach(([k,x])=>{c.save();c.translate(x,510);c.scale(2.9,2.9);vuxen(c,k,{t:1});c.restore()});$$('[data-f]').forEach(b=>{const v=S.fam[b.dataset.f][b.dataset.p];b.classList.toggle('on',b.dataset.c?v==b.dataset.c:!!v)})};fd();$$('[data-f]').forEach(b=>b.onclick=()=>{const o=S.fam[b.dataset.f],p=b.dataset.p;o[p]=b.dataset.c||(o[p]?0:1);save();click();fd()});
- const d=()=>{const c=$('#lk').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,840,620);c.fillStyle='#7cc255';c.beginPath();c.ellipse(420,560,390,50,0,0,7);c.fill();const z=(x,s,f)=>{c.save();c.translate(x,560);c.scale(s,s);f(c);c.restore()};z(220,5,c=>collie(c));z(490,7,c=>lana(c,{t:20}));z(700,5,c=>puppy(c));$$('[data-k]').forEach(b=>b.classList.toggle('on',String(S.look[b.dataset.k]??'')==b.dataset.c))};d();
+ const d=()=>{const c=$('#lk').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,840,620);c.fillStyle='#7cc255';c.beginPath();c.ellipse(420,560,390,50,0,0,7);c.fill();const z=(x,s,f)=>{c.save();c.translate(x,560);c.scale(s,s);f(c);c.restore()};z(220,5,c=>collie(c));z(490,7,c=>lana(c,{t:20}));z(700,5,c=>puppy(c));$$('[data-k]').forEach(b=>b.classList.toggle('on',String(S.look[b.dataset.k]??'')==b.dataset.c));$$('[data-h]').forEach(b=>b.classList.toggle('on',+b.dataset.h==(heraFint()??-1)))};d();$$('[data-h]').forEach(b=>b.onclick=()=>{setFint(+b.dataset.h);click();d()});
  $$('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.look[k]=k=='st'?+b.dataset.c:b.dataset.c;save();click();d()});$('#n1').oninput=e=>{S.valp=e.target.value;save()};$('#n2').oninput=e=>{S.collie=e.target.value;save()};$('#hm').onclick=()=>{click();map()}}
 
 /* ================= BANBYGGARE ================= */
@@ -1234,36 +2354,92 @@ function editor(){stop();view={s:'editor'};const my=tok,W=44,H=11,GR=9,blank=()=
  const go=d=>()=>{cam+=d*T*7;click();draw()};$('#el').onclick=go(-1);$('#er').onclick=go(1);$('#hm').onclick=()=>{click();map()};let sure=0;$('#nw').onclick=e=>{click();if(!sure){sure=1;e.target.textContent='Säker?';return}S.own=null;save();editor()};$('#try').onclick=()=>{click();play(null,{g,th:3,n:'Min bana'})};
  draw();setTimeout(draw,250);const ro=new ResizeObserver(draw);ro.observe(cv)}
 
+/* ================= KARTORNA TILL VÄRLD 3 OCH 4 ================= */
+const NP3=[[130,610],[270,500],[150,390],[300,290],[450,420],[470,590],[650,520],[600,350],[760,420],[850,215]];
+const NP4=[[120,560],[215,430],[330,560],[440,440],[395,270],[560,200],[640,340],[600,560],[770,500],[860,300]];
+/* natten: månskog, mosse, tivoli och spökslottet på berget */
+const bak3=()=>`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#141a3d"/>${Array.from({length:60},(_,i)=>`<circle cx="${(i*211)%2200-600}" cy="${(i*89)%240-130}" r="${1.5+i%3}" fill="#fff6d0" opacity="${.5+i%4*.15}"/>`).join('')}
+ <circle cx="215" cy="150" r="92" fill="#fff6d0" opacity=".12"/><circle cx="215" cy="150" r="62" fill="#fff3c9"/><circle cx="196" cy="138" r="11" fill="#ecdca4"/><circle cx="234" cy="168" r="14" fill="#ecdca4"/>
+ <path d="M-1500 330Q-300 200 60 260T520 230T1000 250T2500 260V2500H-1500Z" fill="#22305c"/><path d="M-1500 420Q-200 330 200 370T760 330T2500 380V2500H-1500Z" fill="#294470"/><path d="M-1500 640Q-100 540 260 600T900 590T2500 600V2500H-1500Z" fill="#2c5266"/>
+ <path d="M690 330L800 150H920L1040 330Z" fill="#3b2f63"/><g transform="translate(860 165) scale(1.15)"><path d="M-90 60V-10H-74V-2H-62V-10H-46V-60L-30-96L-14-60V-22H-2V-14H10V-22H22V-84L42-128L62-84V-4H74V-12H90V60Z" fill="#5b4a8c"/><path d="M-46-60L-30-96L-14-60ZM22-84L42-128L62-84Z" fill="#8f62cc"/><g fill="#ffd76a"><ellipse cx="-30" cy="-42" rx="6" ry="10"/><ellipse cx="42" cy="-66" rx="6" ry="10"/><ellipse cx="-70" cy="18" rx="5" ry="8"/><ellipse cx="74" cy="18" rx="5" ry="8"/></g></g>
+ <ellipse cx="290" cy="655" rx="150" ry="34" fill="#33638a"/><path d="M200 650q18-9 36 0t36 0M310 666q18-9 36 0t36 0" stroke="#8fb9dc" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <g transform="translate(585 625)"><circle r="62" fill="none" stroke="#8d7bd0" stroke-width="7"/><path d="M-62 0H62M0-62V62M-44-44L44 44M44-44L-44 44M0 0L-34 88M0 0L34 88" stroke="#8d7bd0" stroke-width="5"/>${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${Math.round(62*Math.cos(i*.785))}" cy="${Math.round(62*Math.sin(i*.785))}" r="10" fill="${['#ffcb3d','#e84a4a','#4fae57','#3f8fd0'][i%4]}"/>`).join('')}</g>
+ ${[[40,520],[60,690],[200,660],[330,400],[380,520],[230,330],[60,330],[540,480],[720,690],[880,520],[940,640],[820,700],[960,430],[350,690]].map(([x,y],i)=>at(x-45,y-90,1.05,i%4==2?SV.kal:SV.mork)).join('')}${at(395,330,.7,SV.svamp)}${at(80,420,.7,SV.ogon)}${at(860,600,.75,SV.ogon)}${at(245,560,.8,SV.stolpe)}${at(700,440,.8,SV.stolpe)}
+ <g fill="#cfd8ff" opacity=".13"><ellipse cx="300" cy="640" rx="330" ry="26"/><ellipse cx="760" cy="560" rx="300" ry="22"/><ellipse cx="160" cy="470" rx="240" ry="20"/></g>`;
+/* öarna: tre öar i ett turkost hav med stigar och broar mellan */
+const bak4=()=>`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#25a9cf"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45">${Array.from({length:40},(_,i)=>`<path d="M${(i*277)%2400-700} ${(i*131)%1100-150}q14-9 28 0t28 0"/>`).join('')}</g>
+ ${[['M20 560Q30 380 190 360Q330 330 460 400Q540 470 440 600Q330 690 170 660Q30 660 20 560Z'],['M300 260Q330 130 520 120Q700 120 730 240Q770 370 660 410Q560 400 480 330Q320 350 300 260Z'],['M520 560Q560 460 700 440Q720 330 780 250Q860 190 940 260Q990 360 940 500Q900 640 720 660Q540 670 520 560Z']].map(([d])=>`<path d="${d}" fill="#6fe0dc" stroke="#6fe0dc" stroke-width="58" stroke-linejoin="round"/><path d="${d}" fill="#fbe3a8" stroke="#fbe3a8" stroke-width="16"/><path d="${d}" fill="#8fd06a" transform="translate(0 -6)" clip-path="none" opacity="0"/>`).join('')}
+ <path d="M90 520Q120 430 220 410Q340 390 410 450Q440 520 380 560Q250 610 140 590Q80 580 90 520ZM360 240Q400 170 520 165Q650 165 680 250Q700 340 640 360Q560 330 500 290Q370 310 360 240ZM590 560Q640 490 750 480Q770 360 820 290Q880 250 910 310Q940 390 890 490Q840 600 720 610Q600 620 590 560Z" fill="#7fc95f"/>
+ <path d="M470 235L560 130L650 235Q560 262 470 235Z" fill="#8a6a5a"/><path d="M536 158L560 130L586 160L572 172L560 160L548 174Z" fill="#ff7a3d"/><path d="M560 128q-20-26 4-44q24-10 14-34" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none" opacity=".75"/>
+ <g transform="translate(700 590) scale(1.150)"><path d="M-17 60L-11-40H11L17 60Z" fill="#fffaf0"/><path d="M-15 30L-13 4H13L15 30Z" fill="#e84a4a"/><rect x="-13" y="-58" width="26" height="20" fill="#ffe27a"/><path d="M-18-56L0-76L18-56Z" fill="#e84a4a"/></g>
+ <g transform="translate(250 215) scale(1.100)"><path d="M-52 0H52L38 26H-38Z" fill="#8f5a2e"/><path d="M0 0V-76" stroke="#5a3a24" stroke-width="6"/><path d="M4-72Q46-50 4-12ZM-4-66Q-38-46-4-16Z" fill="#fffaf0"/><path d="M0-90L24-82L0-74Z" fill="#2a2140"/></g>
+ ${[[60,600],[300,430],[250,640],[420,600],[350,350],[700,230],[590,430],[600,660],[830,600],[950,430],[790,330]].map(([x,y],i)=>at(x-45,y-92,.95,i%4==3?SV.divi:SV.palm)).join('')}${at(255,455,.6,SV.flamingo)}${at(290,470,.5,SV.flamingo)}${at(130,600,.75,SV.parasoll)}${at(905,240,.85,SV.talt)}${at(830,400,.6,SV.kaktus)}${at(465,320,.6,SV.krabba)}`;
+/* ================= SCENERNA I VÄRLD 3 OCH 4 =================
+ natten(): en lykta för varje klarad bana 21-30 lyser upp gläntan. strandfest(): en sak för varje klarad bana 31-40. */
+const SV_=k=>SV[k];
+const LYF=['#5aa9ff','#ff6b5e','#6fdc7a','#ffe27a','#b48bff','#ff9ad0','#ffa04a','#ffffff','#5fe6da','#ffcb3d'];
+const klara=b=>[...Array(10)].filter((_,i)=>S.done[b+i]).length;
+const natten=(g='')=>{const n=klara(20),P=[[90,250],[185,285],[285,305],[385,316],[480,320],[575,318],[672,307],[768,288],[862,260],[930,190]];
+ return svg('0 0 1000 560',`<clipPath id="kn3"><rect width="1000" height="560" rx="24"/></clipPath><g clip-path="url(#kn3)"><rect width="1000" height="560" fill="#141a3d"/>${[...Array(36)].map((_,i)=>`<circle cx="${(i*197)%980+10}" cy="${(i*83)%230+12}" r="${1.5+i%3}" fill="#fff6d0" opacity=".7"/>`).join('')}<circle cx="840" cy="95" r="52" fill="#fff3c9"/><circle cx="824" cy="84" r="9" fill="#ecdca4"/><circle cx="856" cy="110" r="12" fill="#ecdca4"/>
+ <path d="M0 360Q250 290 520 330T1000 320V560H0Z" fill="#23385a"/>${[[20,330],[130,350],[250,340],[700,340],[830,345],[950,335]].map(([x,y])=>at(x-60,y-120,1.3,SV.mork)).join('')}<path d="M0 420Q300 370 560 400T1000 390V560H0Z" fill="${n>9?'#3f7f5a':n>4?'#336653':'#2a4d50'}"/>
+ <path d="M40 205Q500 400 975 150" stroke="#8d95ad" stroke-width="4" fill="none"/>${P.map(([x,y],i)=>{const on=S.done[20+i],k=LYF[i];return `<g transform="translate(${x} ${y})">${on?`<circle cy="34" r="74" fill="${k}" opacity=".16"/><circle cy="34" r="46" fill="${k}" opacity=".25"/>`:''}<path d="M0-12V8" stroke="#8d95ad" stroke-width="3"/><path d="M-15 8H15L19 18H-19Z" fill="#434a63"/><path d="M-17 18H17L13 54H-13Z" fill="${on?k:'#2c3358'}" stroke="#434a63" stroke-width="3"/><path d="M-14 54H14V61H-14Z" fill="#434a63"/>${on?'<path d="M0 24q9 11 0 24q-9-13 0-24z" fill="#fff"/>':''}</g>`}).join('')}
+ ${n<10?`<path d="M330 500Q400 420 520 440Q640 440 680 500Q520 520 330 500Z" fill="#e84a4a"/><path d="M400 452Q440 480 430 506H480Q490 470 470 442ZM560 442Q580 470 570 508H620Q625 480 600 452Z" fill="#ffcb3d"/><rect x="690" y="462" width="54" height="44" rx="7" fill="#c98b4b"/><path d="M684 460H750V471H684Z" fill="#8f5a2e"/>`:''}${g}</g>`)};
+/* 0 parasoller 1 badboll 2 grill 3 fruktfat 4 båt 5 hängmatta 6 facklor 7 trummor 8 ljusslinga 9 tårta. BO = i vilken bana de delas ut */
+const BF=[
+ `<g transform="translate(60 210) scale(2)">${SV_('parasoll')}</g><g transform="translate(770 220) scale(1.900)">${SV_('parasoll')}</g>`,
+ `<circle cx="330" cy="500" r="30" fill="#fff"/><path d="M330 470A30 30 0 0 1 356 485L330 500ZM304 485A30 30 0 0 0 304 515L330 500ZM356 515A30 30 0 0 1 330 530V500Z" fill="#e84a4a"/><path d="M304 515A30 30 0 0 0 330 530V500Z" fill="#3f8fd0"/><circle cx="330" cy="500" r="5" fill="#ffcb3d"/>`,
+ `<path d="M620 470L606 530M690 470L704 530" stroke="#434a63" stroke-width="6"/><path d="M604 440H706Q700 484 655 484Q610 484 604 440Z" fill="#e84a4a"/><rect x="600" y="432" width="110" height="10" rx="5" fill="#434a63"/><path d="M618 428h28M660 428h34" stroke="#a5562e" stroke-width="12" stroke-linecap="round"/><path d="M630 412q-8-14 2-24M680 412q-8-14 2-24" stroke="#fff" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/>`,
+ `<path d="M420 492H580" stroke="#8f5a2e" stroke-width="14" stroke-linecap="round"/><path d="M436 498V540M564 498V540" stroke="#8f5a2e" stroke-width="9"/><path d="M426 470H506Q500 488 466 488Q432 488 426 470Z" fill="#fffaf0"/><g transform="translate(428 432) scale(.42)">${SV_('mango')}</g><g transform="translate(462 430) scale(.42)">${SV_('mango')}</g><circle cx="466" cy="456" r="13" fill="#e84a4a"/>`,
+ `<g transform="translate(610 208) scale(1.100)">${SV_('bat')}</g>`,
+ `<path d="M196 400Q270 470 350 392" stroke="#fffaf0" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M196 400Q270 470 350 392" stroke="#ff6b5e" stroke-width="7" fill="none" stroke-dasharray="14 12"/>`,
+ `${[160,408,596,850].map(x=>`<path d="M${x} 540V440" stroke="#8f5a2e" stroke-width="8"/><path d="M${x-10} 442h20l-4 16h-12z" fill="#434a63"/><circle cx="${x}" cy="424" r="30" fill="#ffcb3d" opacity=".25"/><path d="M${x} 396q18 24 0 46q-18-22 0-46z" fill="#ff8f3d"/><path d="M${x} 414q9 13 0 26q-9-13 0-26z" fill="#ffe27a"/>`).join('')}`,
+ `<g transform="translate(730 450) scale(.850)">${SV_('trumma')}</g><g transform="translate(804 470) scale(.650)">${SV_('trumma')}</g>`,
+ `<path d="M190 250Q340 330 500 280T850 250" stroke="#2a2140" stroke-width="3" fill="none"/>${[230,290,350,410,470,530,590,650,710,770,820].map((x,i)=>{const y=[270,288,297,296,287,272,260,254,253,253,251][i];return `<circle cx="${x}" cy="${y+12}" r="20" fill="${LYF[i%10]}" opacity=".3"/><circle cx="${x}" cy="${y+12}" r="9" fill="${LYF[i%10]}"/>`}).join('')}`,
+ `<rect x="518" y="458" width="52" height="28" rx="5" fill="#ffb3c8"/><rect x="526" y="434" width="36" height="26" rx="5" fill="#fffaf0"/><path d="M518 464q7 11 13 0t13 0 13 0 13 0v-6h-52z" fill="#fffaf0"/><path d="M536 434v-12M544 434v-16M552 434v-12" stroke="#3f8fd0" stroke-width="4"/><circle cx="544" cy="414" r="5" fill="#ff8f3d"/>`];
+/* vilken sak varje bana ger, samma ordning som banornas part */
+const BO=[0,1,2,3,4,6,5,7,8,9];
+const strandfest=(g='')=>svg('0 0 1000 560',`<defs><clipPath id="kl"><rect width="1000" height="560" rx="24"/></clipPath><linearGradient id="kv" x2="0" y2="1"><stop stop-color="#5a4a9e"/><stop offset=".5" stop-color="#ff8f7a"/><stop offset="1" stop-color="#ffd98a"/></linearGradient></defs><g clip-path="url(#kl)"><rect width="1000" height="560" rx="24" fill="url(#kv)"/><circle cx="500" cy="306" r="70" fill="#fff0b0"/><rect y="306" width="1000" height="120" fill="#2b8fb8"/><path d="M430 316H570M446 332H554M462 348H538M476 364H524" stroke="#ffe9a0" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+ <path d="M0 400Q250 370 520 392T1000 380V560H0Z" fill="#f7dfa0"/><path d="M0 400Q250 370 520 392T1000 380" stroke="#fff" stroke-width="8" fill="none" opacity=".7"/>
+ <g transform="translate(110 170) scale(2.500)">${SV_('palm')}</g><g transform="translate(260 180) scale(2.300)">${SV_('palm')}</g><g transform="translate(880 200) scale(2.300)">${SV_('palm')}</g>
+ ${[8,4,0,5,6,2,3,9,7,1].map(i=>S.done[30+BO.indexOf(i)]?`<g class="fi">${BF[i]}</g>`:'').join('')}${g}</g>`);
+const gangbild=(W,H,L)=>{const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d');for(const [x,y,s,f,d] of L){c.save();c.translate(x,y);c.scale(d?-s:s,s);f(c);c.restore()}return k.toDataURL()};
+const scen=(bild,text,bg,knapp,go)=>{stop();view={s:'map'};app.innerHTML=`<div class="pg" style="background:${bg};overflow:hidden"><div class="hd"><button class="b i" id="hm" aria-label="Till kartan">${IC.home}</button><div>${text}</div></div>${konf()}<div style="flex:1;min-height:0;display:grid;place-items:center">${bild.replace('<svg ','<svg style="max-height:76vh;max-width:96vw;width:100%" ')}</div>${knapp?`<div class="foot" style="position:static;padding:10px"><button class="b go" id="vid">${knapp}</button></div>`:''}</div>`;tone(523,659,784,1047,1319);speak(text);$('#hm').onclick=()=>{click();map()};if(knapp)$('#vid').onclick=()=>{click();go()}};
+/* slutet på värld 3: lyktorna lyser och ballongen lyfter mot havet */
+function nattslut(){const g=gangbild(300,170,[[70,166,1.7,c=>collie(c)],[150,166,2,c=>lana(c,{t:20})],[235,166,2.1,c=>puppy(c)]]);
+ scen(natten(`<g transform="translate(405 60)"><path d="M100 0C200 0 220 120 130 210H70C-20 120 0 0 100 0Z" fill="#e84a4a"/><path d="M100 0C150 30 150 140 115 210H85C50 140 50 30 100 0Z" fill="#ffcb3d"/><path d="M72 210L66 262M128 210L134 262" stroke="#8f5a2e" stroke-width="4"/></g><image href="${g}" x="430" y="256" width="150" height="86"/><path d="M455 322H555L546 372H464Z" fill="#c98b4b"/><path d="M449 318H561V331H449Z" fill="#8f5a2e"/>${[[250,470],[330,490],[660,488],[740,468]].map(([x,y])=>`<g transform="translate(${x} ${y-50}) scale(.700)">${SV.spok}</g>`).join('')}`),'Alla lyktor lyser! Spökena vinkar hej då, och ballongen flyger vidare mot havet.','#141a3d',LV.length>30?'Flyg till öarna!':'',()=>map(3))}
+/* slutet på värld 4: strandfesten */
+function festslut(){const g=gangbild(1000,260,[[120,250,1.25,c=>vuxen(c,'pap',{up:1})],[900,250,1.25,c=>vuxen(c,'mam',{up:1}),1],[395,250,1.9,c=>collie(c)],[600,250,2.3,c=>puppy(c)],[500,250,2.5,c=>lana(c,{t:20})]]);
+ scen(strandfest(`<image href="${g}" x="0" y="300" width="1000" height="260"/>`),'Strandfesten börjar! Lana, '+esc(S.valp)+' och '+esc(S.collie)+' har klarat alla fyra världarna.','#5a4a9e')}
 /* ================= KARTA ================= */
 const trees=()=>{let o=[],r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let y=-520;y<1300;y+=62)for(let x=-620;x<1620;x+=74){const X=x+rnd()*44,Y=y+rnd()*30,z=rnd();if(!((X>20&&X<900&&Y>85&&Y<730)&&!(X>800&&Y>330&&Y<540))&&Math.abs(Y-(765-(X-500)*(X-500)*.00006))>=50)o.push([X,Y,z])}return o.sort((a,b)=>a[1]-b[1]).map(([x,y,z])=>at(x-45,y-90,.85+z*.35,z>.82?birch:pine)).join('')};
 const NP1=[[905,585],[640,470],[225,560],[545,385],[345,500],[500,235],[915,235],[925,400],[330,120],[185,215]];
 /* värld 2: skogen, ån, berget. Tio platser, banorna fylls på */
-const NP2=[[150,600],[320,520],[180,380],[330,240],[520,330],[560,540],[740,600],[850,450],[740,290],[860,130]],VN=['Gården','Skattkartan'];
+const NP2=[[150,600],[320,520],[180,380],[330,240],[520,330],[560,540],[740,600],[850,450],[740,290],[860,130]],VN=['Gården','Skattkartan','Natten','Öarna'];
 const bak2=()=>`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#4f9158"/><path d="M30 110Q250 60 520 110T890 100Q960 250 900 380Q880 480 960 560Q960 740 500 730Q120 750 40 600Q60 400 20 300Z" fill="#7dba5c"/><path d="M-900 470Q-100 420 60 470T420 420T660 440T1000 350T1900 380" stroke="#fff6" stroke-width="66" fill="none"/><path d="M-900 470Q-100 420 60 470T420 420T660 440T1000 350T1900 380" stroke="#4db6dd" stroke-width="54" fill="none"/>
  <path d="M190 300L330 70L400 170L450 120L560 300Z" fill="#8d88a8"/><path d="M330 70L400 170L450 120L560 300H420Z" fill="#6f6a90"/><path d="M330 70L296 126L322 116L340 134L362 116Z" fill="#fff"/><path d="M450 120L430 141L452 148L470 146Z" fill="#fff"/>
  ${[[60,220],[90,300],[30,360],[230,560],[420,620],[480,660],[620,650],[640,180],[680,130],[620,250],[940,300],[900,640],[830,680],[70,680],[250,690]].map(([x,y],i)=>at(x-45,y-90,1,i%4==2?birch:pine)).join('')}${at(600,430,.8,shelter('#ff8f3d'))}${at(380,520,.7,sheep)}${at(120,430,.5,bush)}
  <path d="M820 60l40 40M860 60l-40 40" stroke="#e84a4a" stroke-width="16" stroke-linecap="round"/>`;
 /* gymmet intill stallet och ridbanan går att trycka på */
 const skyltK=(x,y,f,t)=>`<g data-fam="${f}" role="button" aria-label="${t}" style="cursor:pointer" transform="translate(${x} ${y})">${f=='gym'?'<path d="M-52 74V4L0-24L52 4V74Z" fill="#c9cfdd"/><path d="M-60 8L0-28L60 8L54 18L0-14L-54 18Z" fill="#3b4668"/><rect x="-16" y="34" width="32" height="40" rx="4" fill="#3b4668"/><path d="M-30 22H30" stroke="#2a2140" stroke-width="5"/><path d="M-30 10v24M30 10v24M-22 14v16M22 14v16" stroke="#e84a4a" stroke-width="6" stroke-linecap="round"/><g transform="translate(0 92)">':'<g>'}<rect x="-56" y="-16" width="112" height="32" rx="12" fill="#fffaf0"/><text y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#2a2140">${t}</text></g></g>`;
-function map(vv){stop();const cur=LV.findIndex((_,i)=>!S.done[i]),c1=cur<0?LV.length-1:cur,v=vv??(c1>9?1:0),bas=v*10,c0=(c1/10|0)==v?c1:bas,opn=!!S.done[9]&&LV.length>10,NP=v?NP2:NP1;view={s:'map',v};const f=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="4 34"/>`;
+function map(vv){stop();const cur=LV.findIndex((_,i)=>!S.done[i]),c1=cur<0?LV.length-1:cur,v=franKlockan()?0:vv??(c1/10|0),bas=v*10,c0=(c1/10|0)==v?c1:bas,nasta=v<3&&!!S.done[bas+9]&&LV.length>bas+10,NP=[NP1,NP2,NP3,NP4][v];view={s:'map',v};const f=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="4 34"/>`;
  const gang=document.createElement('canvas');gang.width=520;gang.height=300;{const c=gang.getContext('2d');const z=(x,s,q)=>{c.save();c.translate(x,290);c.scale(s,s);q(c);c.restore()};z(110,2.600,c=>collie(c));z(270,3.700,c=>lana(c,{t:20}));z(390,2.700,c=>puppy(c))}
  const nd=(j)=>{const i=bas+j,[x,y]=NP[j];if(!LV[i])return `<g transform="translate(${x} ${y})" aria-label="Kommer snart"><circle r="26" fill="#fff6" stroke="#fffaf0aa" stroke-width="5" stroke-dasharray="8 7"/></g>`;const d=S.done[i],o=d||i==c0;return `<g class="nd" ${o?`data-n="${i}" role="button" tabindex="0"`:''} aria-label="Bana ${i+1}, ${LV[i].n}${o?'':', låst'}" transform="translate(${x} ${y})"><ellipse cy="9" rx="33" ry="30" fill="#0003"/><circle r="31" fill="${d?'#ffcb3d':o?'#ff6b5e':'#d9dcd2'}" stroke="#fffaf0" stroke-width="6"/><text y="11" text-anchor="middle" font-size="32" font-weight="800" fill="${o&&!d?'#fff':o?'#2a2140':'#8d9286'}">${i+1}</text>${d?[0,1,2].map(k=>`<circle cx="${k*17-17}" cy="-40" r="7" fill="${(S.ch[i]||0)>>k&1?'#ffd84a':'#0003'}" stroke="#fffaf0" stroke-width="3"/>`).join(''):''}</g>`};
  const [gx,gy]=NP[c0-bas];
- app.innerHTML=svg('0 0 1000 750',(v?bak2():`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#5d9e4d"/><path d="M30 110Q250 60 520 110T890 100Q960 250 860 380Q830 480 960 560Q960 740 500 730Q120 750 40 600Q60 400 20 300Z" fill="#8cc152"/>
+ app.innerHTML=svg('0 0 1000 750',(v?[0,bak2,bak3,bak4][v]():`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#5d9e4d"/><path d="M30 110Q250 60 520 110T890 100Q960 250 860 380Q830 480 960 560Q960 740 500 730Q120 750 40 600Q60 400 20 300Z" fill="#8cc152"/>
  <path d="M-900 710Q500 835 1900 650" stroke="#c9b48a" stroke-width="64" fill="none"/><path d="M-900 710Q500 835 1900 650" stroke="#e6d3aa" stroke-width="50" fill="none"/><path d="M430 760V400M430 400H820M430 400L390 140M300 400H430M430 610H640" stroke="#ecd3a0" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
  <path d="M420 165L850 110L815 355L455 372Z" fill="#a6d368"/><circle cx="318" cy="372" r="40" fill="#ecd3a0" stroke="#fff" stroke-width="5" stroke-dasharray="14 5"/>${trees()}${f('M420 165L850 110L815 355L455 372Z')}${f('M640 140L640 362')}
  <g transform="rotate(-14 180 215)"><rect x="98" y="110" width="160" height="215" rx="14" fill="#f3dfae" stroke="#fff" stroke-width="7" stroke-dasharray="22 6"/></g>${at(100,115,.62,hurdle)}${at(205,255,.6,hurdle)}
  ${at(445,205,.85,shelter('#e0453a'))}${at(570,170,.95,shelter('#3f8fd0'))}${at(740,120,.95,shelter('#ffcb3d'))}${at(540,270,.6,sheep)}${at(690,255,.6,sheep,1)}${at(755,275,.55,goose)}
- <path d="M150 625l-16-16V470l16-60h72v215z" fill="#8f2820"/><path d="M128 470l24-62h76l-8 66z" fill="#3c4650"/>${at(180,395,2,barn())}${at(470,395,1.1,house('#f7f2e6','#4d6a86'))}${skyltK(80,395,'gym','Gymmet')}${skyltK(180,300,'rid','Ridbanan')}${uppKarta()}${at(650,475,1.5,house('#ffe08a','#b8352b'))}<ellipse cx="860" cy="640" rx="98" ry="50" fill="#fff"/><ellipse cx="860" cy="637" rx="86" ry="40" fill="#4db6dd"/><path d="M800 648q14-10 28 0t28 0 28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`)+`
- <path d="M${NP.map(p=>p.join(' ')).join('L')}" stroke="#fffaf0" stroke-width="9" stroke-dasharray="2 20" stroke-linecap="round" fill="none"/>${NP.map((_,i)=>nd(i)).join('')}<image href="${gang.toDataURL()}" x="${gx-75}" y="${gy-122}" width="156" height="90" pointer-events="none"/>`,'id="map"')+(opn?`<button class="b" id="vb" style="position:absolute;right:14px;top:${v?66:13}%;background:#ffcb3d">${v?IC.L:''} ${VN[1-v]} ${v?'':IC.R}</button>`:'')+
+ <path d="M150 625l-16-16V470l16-60h72v215z" fill="#8f2820"/><path d="M128 470l24-62h76l-8 66z" fill="#3c4650"/>${at(180,395,2,barn())}${at(470,395,1.1,house('#f7f2e6','#4d6a86'))}${skyltK(80,395,'gym','Gymmet')}${skyltK(180,300,'rid','Ridbanan')}${klockK()}${uppKarta()}${at(650,475,1.5,house('#ffe08a','#b8352b'))}<ellipse cx="860" cy="640" rx="98" ry="50" fill="#fff"/><ellipse cx="860" cy="637" rx="86" ry="40" fill="#4db6dd"/><path d="M800 648q14-10 28 0t28 0 28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`)+`
+ <path d="M${NP.map(p=>p.join(' ')).join('L')}" stroke="#fffaf0" stroke-width="9" stroke-dasharray="2 20" stroke-linecap="round" fill="none"/>${NP.map((_,i)=>nd(i)).join('')}<image href="${gang.toDataURL()}" x="${gx-75}" y="${gy-122}" width="156" height="90" pointer-events="none"/>`,'id="map"')+(nasta?`<button class="b" id="vb" style="position:absolute;right:14px;top:13%;background:#ffcb3d">${VN[v+1]} ${IC.R}</button>`:'')+(v?`<button class="b" id="vt" style="position:absolute;right:14px;top:66%;background:#ffcb3d">${IC.L} ${VN[v-1]}</button>`:'')+
  `<div class="top"><h1>Lanas äventyr</h1><div class="st" aria-label="${starSum()} stjärnor">${svg('0 0 100 100',star)}${starSum()}</div><div class="st" id="kn" aria-label="${chSum()} kycklingar">${chSum()}</div><button class="b i" id="snd" aria-label="Ljud av eller på">${S.snd?IC.say:IC.mute}</button></div><div class="foot"><button class="b go" id="pl">Spela bana ${c0+1}</button><button class="b" id="mb" style="background:#5a4a9e;color:#fff">Minispel</button><button class="b" id="gv">${medal(3,32)}${oppen3(0)?'Guldvärlden':guldN()+' av '+LV3[0].guld+' guld'}</button><button class="b" id="kb">Idrottsplatsen</button><button class="b" id="oj">Kojan${byggN()>0?' <span class="nu">'+byggN()+'</span>':''}</button><button class="b" id="eb">Egen bana</button><button class="b" id="lb">Figurer</button></div>`;
  {const k=icon(chick,2.6,42,92);k.style.cssText='width:34px;height:34px';$('#kn').prepend(k)}
- if(opn)$('#vb').onclick=()=>{click();map(1-v)};$('#snd').onclick=()=>{S.snd=!S.snd;save();map(v);click()};$('#pl').onclick=()=>{click();play(c0)};$('#mb').onclick=()=>{click();minis()};$('#gv').onclick=()=>{click();guldkarta()};$('#oj').onclick=()=>{click();koja()};$$('[data-upp]').forEach(g=>g.onclick=()=>{click();uppGo(g.dataset.upp)});$$('[data-fam]').forEach(g=>g.onclick=()=>{click();minis(g.dataset.fam)});$('#kb').onclick=()=>{click();plan()};$('#eb').onclick=()=>{click();editor()};$('#lb').onclick=()=>{click();look()};
+ if(nasta)$('#vb').onclick=()=>{click();map(v+1)};if(v)$('#vt').onclick=()=>{click();map(v-1)};if(!LV[c0])$('#pl').hidden=true;klockOn();$('#snd').onclick=()=>{S.snd=!S.snd;save();map(v);click()};$('#pl').onclick=()=>{click();play(c0)};$('#mb').onclick=()=>{click();minis()};$('#gv').onclick=()=>{click();guldkarta()};$('#oj').onclick=()=>{click();koja()};$$('[data-upp]').forEach(g=>g.onclick=()=>{click();uppGo(g.dataset.upp)});$$('[data-fam]').forEach(g=>g.onclick=()=>{click();minis(g.dataset.fam)});$('#kb').onclick=()=>{click();plan()};$('#eb').onclick=()=>{click();editor()};$('#lb').onclick=()=>{click();look()};
  $$('[data-n]').forEach(g=>{const go=()=>{click();play(+g.dataset.n)};g.onclick=go;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}})}
 const IC={home:I.home,L:I.L,R:I.R,say:I.say,mute:I.mute,re:ico('M7 13A10 10 0 1 1 6 19M7 5V13H15')};
 /* ================= PUSSEL (dörrar med Q) =================
  lk i en bana: ['rbrb','r'] mönster, eller {t:'pipe'|'scale'|'order'|'pack'|'code', ...} */
-function puzzle(a,dn){if(!a)a=['rbrb','r'];if(Array.isArray(a))return lock(a,dn);({pipe,scale,order,pack,code,lamps,push,sudo,cans})[a.t](a,dn)}
+function puzzle(a,dn){if(!a)a=['rbrb','r'];if(Array.isArray(a))return lock(a,dn);({pipe,scale,order,pack,code,lamps,push,sudo,cans,stava,las,par})[a.t](a,dn)}
 function panel(t,tip,dn,hint){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="card"><h2>${t}</h2><p id="pm" role="status"></p><div id="pb"></div><div class="row"><button class="b" id="ph">Ledtråd</button><button class="b" id="pc">Stäng</button></div></div>`;app.append(o);let over=0;
  const P={o,b:$('#pb',o),get over(){return over},msg(s,bad){$('#pm',o).textContent=nm(s);if(bad){tone(240,190);const c=$('.card',o);c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}},ok(s){if(over)return;over=1;P.msg(s||'Klurigt löst!');tone(523,659,784);setTimeout(()=>dn(1),900)}};
  P.msg(tip);speak(nm(tip));$('#pc',o).onclick=()=>{if(!over)dn(0)};$('#ph',o).onclick=()=>{if(!over){click();hint()}};return P}
@@ -1363,6 +2539,40 @@ function cans(a,dn){let s=[...a.s],sel=-1,hl=null,un=[];const P=panel('Mjölkkan
  const mx=Math.max(...a.c),draw=()=>{const u=170/mx;P.b.innerHTML=svg(`0 0 ${a.c.length*130} 250`,a.c.map((c,i)=>{const h=c*u,x=i*130+20,y=215-h;return `<g data-i="${i}" role="button" aria-label="Kanna ${c} liter, innehåller ${s[i]}" style="cursor:pointer" class="${hl&&hl.includes(i)?'blink':''}" transform="translate(0 ${sel==i?-10:0})"><rect x="${x-8}" y="0" width="106" height="248" rx="16" fill="${sel==i?'#ffe9a6':'#0000'}"/><path d="M${x+14} ${y-14}h62v10l14 14v${h-10}q0 6-8 6h-74q-8 0-8-6v-${h-10}l14-14z" fill="#aab2c8"/><rect x="${x+6}" y="${y+2}" width="78" height="${h-4}" rx="6" fill="#dfe3ef"/><rect x="${x+6}" y="${215-s[i]*u}" width="78" height="${Math.max(0,s[i]*u-2)}" rx="5" fill="#fff" stroke="#8fc7e8" stroke-width="${s[i]?3:0}"/>${Array.from({length:c-1},(_,k)=>`<path d="M${x+6} ${215-(k+1)*u}h16" stroke="#7d86a3" stroke-width="3"/>`).join('')}<rect x="${x+8}" y="${y-20}" width="74" height="9" rx="4" fill="#7d86a3"/><text x="${x+45}" y="${215-h/2+10}" text-anchor="middle" font-size="32" font-weight="800" fill="#2a2140">${s[i]}</text><text x="${x+45}" y="241" text-anchor="middle" font-size="18" font-weight="800" fill="#5a4a9e">rymmer ${c}</text></g>`}).join(''),`style="max-height:42vh;width:${a.c.length*150}px;max-width:100%"`)+`<div class="row"><button class="b" id="pu" ${un.length?'':'disabled'}>Ångra</button><button class="b" id="p0">Börja om</button></div>`;
   $('#pu',P.b).onclick=()=>{if(!P.over&&un.length){s=un.pop();sel=-1;hl=null;click();draw()}};$('#p0',P.b).onclick=()=>{if(!P.over){s=[...a.s];un=[];sel=-1;hl=null;click();draw()}};
   $$('[data-i]',P.b).forEach(b=>b.onclick=()=>{if(P.over)return;const i=+b.dataset.i;hl=null;if(sel<0){if(!s[i])return P.msg('Den kannan är tom. Välj en med mjölk i.',1);sel=i;tone(440);P.msg('Vilken kanna vill du hälla i?')}else if(sel==i){sel=-1;click()}else{const r=canP(a.c,s,sel,i);if(!r){P.msg('Den kannan är redan full.',1);sel=-1}else{un.push(s);s=r;sel=-1;tone(300,360,420);if(s.includes(a.g))P.ok('Precis '+a.g+' liter! Kalven blir glad.');else P.msg('Kalven vill ha '+a.g+' liter.')}}draw()})};draw()}
+/* ================= ORDPUSSEL =================
+ stava: {t:'stava',o:'SVAMP',b:'svamp'} bygg ordet av bokstäver · las: {t:'las',o:'svamp',b:['svamp','palm','key'],r:0} läs ordet och tryck på rätt bild
+ par: {t:'par',n:'Motsatser',s:'Vilka ord är varandras motsats?',p:[['stor','liten'],…]} para ihop. Samma pussel passar rim, motsatser och glosor. */
+const bild=(k,z=84)=>`<img src="${SPR[k].toDataURL()}" alt="" style="width:${z}px;height:${z}px">`;
+const blanda=(a,s=7)=>{a=[...a];for(let i=a.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const BR='border:4px solid #5a4a9e;color:#2a2140;border-radius:14px;font-family:inherit;font-weight:800;font-size:30px;min-width:54px;min-height:58px;padding:4px 12px;background:#fffaf0';
+function stava(a,dn){
+ const R=[...a.o];let L=blanda(R,a.o.length*31+R[0].charCodeAt());if(L.join('')==a.o)L.reverse();let use=[],hl=-1;
+ const P=panel('Stava ordet','Vad är det på bilden? Tryck på bokstäverna i rätt ordning.',dn,()=>{const n=use.length;hl=L.findIndex((c,i)=>c==R[n]&&!use.includes(i));P.msg('Nästa bokstav är '+R[n]+'.');draw()});
+ const draw=()=>{
+  const rutor=R.map((_,i)=>`<span style="display:inline-grid;place-items:center;box-sizing:border-box;${BR}${use[i]==null?';border-style:dashed;background:#fff8':''}">${use[i]==null?'&nbsp;':L[use[i]]}</span>`).join('');
+  const knappar=L.map((c,i)=>`<button data-i="${i}" aria-label="${c}" ${use.includes(i)?'disabled':''} style="${BR};background:${hl==i?'#ffcb3d':'#e6dcff'}${use.includes(i)?';opacity:.2':''}">${c}</button>`).join('');
+  P.b.innerHTML=`<div style="text-align:center">${bild(a.b,120)}</div><div class="row">${rutor}</div><div class="row" style="margin-top:14px">${knappar}</div>`;
+  $$('[data-i]',P.b).forEach(b=>b.onclick=()=>{
+   if(P.over)return;const i=+b.dataset.i;hl=-1;
+   if(L[i]!=R[use.length]){P.msg(use.length?'Nästan! '+a.o.slice(0,use.length)+' … Vilket ljud kommer sedan?':'Nästan! Vilket ljud börjar ordet på?',1);draw();return}
+   use.push(i);tone(420+use.length*50);draw();if(use.length==R.length){speak(a.o.toLowerCase());P.ok(a.o+'! Rätt stavat.')}})};
+ draw()}
+function las(a,dn){
+ const me=a.o.includes(' ');let bort=[];const P=panel(me?'Läs meningen':'Läs ordet','Läs och tryck på rätt bild.',dn,()=>{const i=a.b.findIndex((_,i)=>i!=a.r&&!bort.includes(i));if(i>=0)bort.push(i);P.msg('Titta en gång till. Vilken bild är det?');draw()});
+ const draw=()=>{
+  P.b.innerHTML=`<div style="text-align:center;font-size:${me?28:40}px;font-weight:800;color:#2a2140;margin:4px 0 12px">${a.o}</div><div class="row">${a.b.map((k,i)=>`<button data-i="${i}" aria-label="Bild ${i+1}" ${bort.includes(i)?'disabled':''} style="${BR}${bort.includes(i)?';opacity:.15':''}">${bild(k,96)}</button>`).join('')}</div>`;
+  $$('[data-i]',P.b).forEach(b=>b.onclick=()=>{if(P.over)return;const i=+b.dataset.i;if(i==a.r){speak(a.o);P.ok('Rätt läst!')}else{bort.push(i);P.msg('Inte den. Läs en gång till.',1);draw()}})};
+ draw()}
+function par(a,dn){
+ const V=a.p.map((_,i)=>i),H=blanda(V,a.p.length*13+a.p[0][0].length),kl=[],F=['#ffd76a','#9fe0b0','#a8d4ff','#ffb3c8','#d9c2ff'];let sel=null,hl=null;if(H.every((x,i)=>x==i))H.push(H.shift());
+ const P=panel(a.n||'Ordpar',a.s||'Vilka ord hör ihop?',dn,()=>{hl=V.find(i=>!kl.includes(i));P.msg(a.p[hl][0]+' hör ihop med '+a.p[hl][1]+'.');draw()});
+ const kn=(i,s)=>{const d=kl.indexOf(i),f=d>=0?F[d%5]:sel&&sel[0]==i&&sel[1]==s?'#ffcb3d':hl==i?'#fff0b8':'#fffaf0';return `<button data-i="${i}" data-s="${s}" ${d>=0?'disabled':''} style="${BR};font-size:25px;width:100%;background:${f}">${a.p[i][s]}</button>`};
+ const draw=()=>{
+  P.b.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;max-width:460px;margin:0 auto">${V.map((_,r)=>kn(V[r],0)+kn(H[r],1)).join('')}</div>`;
+  $$('[data-i]',P.b).forEach(b=>b.onclick=()=>{
+   if(P.over)return;const i=+b.dataset.i,s=+b.dataset.s;click();if(!sel||sel[1]==s){sel=[i,s];draw();return}
+   const ok=sel[0]==i;sel=null;if(ok){kl.push(i);hl=null;tone(520,700);if(kl.length==a.p.length)P.ok('Alla par är rätt!');else P.msg('Ja! '+a.p[i][0]+' och '+a.p[i][1]+'.')}else P.msg('De hör inte ihop. Prova igen!',1);draw()})};
+ draw()}
 /* ================= MINISPEL: gemensamt =================
  Varje spel är en funktion f(A). party:1 = tävling med fyra figurer där två kan spela på samma skärm. */
 let TS=1;
@@ -1406,7 +2616,9 @@ hopp:{n:'Hoppbanan',k:'Ridbanan, 3D',c:'#b07a3a',t:'Rid efter mamma! Styr med pi
 par:{n:'Rid med mamma',k:'Ridbanan',c:'#6a9a3f',t:'Mamma byter mellan skritt, trav och galopp. Rid lika fort som hon, så rider ni bredvid varandra!',f:gPar,fam:'rid'},
 tufs:{n:'Rädda Tufs',k:'Uppdrag',c:'#d9774f',t:'',upp:1},
 ved:{n:'Bygg vedboden',k:'Uppdrag',c:'#7a5a3a',t:'Pappa och Lana ska bygga en ny vedbod! Åtta moment, och du kan ta en paus mellan dem.',f:gVed,upp:1}};
-const AFTER=['lagf','atvb','lyft','fot','hopp','flag','is','hock','box',null,'arena','par','drag','svar','band','staf','bask','farg','spok'];
+const AFTER=['lagf','atvb','lyft','fot','hopp','flag','is','hock','box',null,'arena','par','drag','svar','band','staf','bask','farg','spok',null,
+ /* natten */ 'smyg','lyssna','minn','mala','spok','knuff','rakna','skog','farg',null,
+ /* öarna */ 'simma','langd','sort','rally','rep','vall','fagel','stapel','lagf'];
 if(S.med.anka&&!S.med.simma)S.med.simma=S.med.anka;
 const need3=()=>window.THREE?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='three.min.js';s.onload=r;s.onerror=j;document.head.append(s)});
 const medal=(m,s=60)=>svg('0 0 100 100',`<path d="M28 4h18l10 34-14 8zM72 4H54L44 38l14 8z" fill="#e84a4a"/><circle cx="50" cy="64" r="30" fill="${['','#d08a4e','#c3cad8','#ffcb3d'][m]}"/><circle cx="50" cy="64" r="22" fill="#fff4"/><path d="M50 48l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff"/>`,`style="width:${s}px;height:${s}px;display:block"`);
@@ -1513,7 +2725,7 @@ function gRun(A){const {T3,r,s,mat,mesh,off}=scene3(A,'#ffd9a8'),cam=new T3.Pers
  const c1=new T3.ConeGeometry(1.700,2.400,8),c2=new T3.ConeGeometry(1.300,2.100,8),tr=new T3.CylinderGeometry(.25,.32,1.200,7),mg=[mat('#2c7a54',{flatShading:true}),mat('#3f9466',{flatShading:true}),mat('#6b4529')],trees=[];for(let i=0;i<30;i++){const t=new T3.Group();t.add(mesh(tr,mg[2],0,.6,0),mesh(c1,mg[0],0,2.100,0),mesh(c2,mg[1],0,3.400,0));const k=.9+(i*7%5)*.16;t.scale.setScalar(k);t.position.set((i%2?1:-1)*(5.600+(i*13%7)),0,-i*2.300);G.add(t);trees.push(t)}
  /* Hera */
  const H=new T3.Group(),a=mat('#e3a766',{flatShading:true}),b=mat('#f1c288',{flatShading:true}),dk=mat('#c98a4a',{flatShading:true}),bl=mat('#21120c'),so=new T3.IcosahedronGeometry(1,1);const ball=(R,m,x,y,z,p=H)=>{const q=mesh(so,m,x,y,z);q.scale.setScalar(R);p.add(q);return q};
- ball(.5,a,0,.85,.35);ball(.5,a,0,.9,-.1);ball(.46,b,0,.95,.6);ball(.3,b,.25,1.150,.2);ball(.3,b,-.22,1.180,.35);const hd=new T3.Group();hd.position.set(0,1.400,-.55);H.add(hd);ball(.42,a,0,0,0,hd);ball(.24,b,.16,.34,0,hd);ball(.26,b,-.12,.36,.05,hd);ball(.24,b,0,-.08,-.34,hd);ball(.09,bl,0,0,-.58,hd);const e1=ball(.24,dk,.42,-.08,.06,hd),e2=ball(.24,dk,-.42,-.08,.06,hd);e1.scale.y=e2.scale.y=.42;const tail=ball(.17,b,0,1.200,.95);const co=mesh(new T3.TorusGeometry(.34,.07,6,14),mat('#3f8fd0'),0,1.120,-.38);co.rotation.x=.5;H.add(co);const legs=[[.24,-.25],[-.24,-.25],[.24,.55],[-.24,.55]].map(([x,z])=>{const g=new T3.Group();g.position.set(x,.6,z);g.add(mesh(new T3.CylinderGeometry(.12,.13,.6,7),a,0,-.3,0));H.add(g);return g});s.add(H);
+ ball(.5,a,0,.85,.35);ball(.5,a,0,.9,-.1);ball(.46,b,0,.95,.6);ball(.3,b,.25,1.150,.2);ball(.3,b,-.22,1.180,.35);const hd=new T3.Group();hd.position.set(0,1.400,-.55);H.add(hd);ball(.42,a,0,0,0,hd);ball(.24,b,.16,.34,0,hd);ball(.26,b,-.12,.36,.05,hd);ball(.24,b,0,-.08,-.34,hd);ball(.09,bl,0,0,-.58,hd);fint3(T3,mat,hd,.42,1);const e1=ball(.24,dk,.42,-.08,.06,hd),e2=ball(.24,dk,-.42,-.08,.06,hd);e1.scale.y=e2.scale.y=.42;const tail=ball(.17,b,0,1.200,.95);const co=mesh(new T3.TorusGeometry(.34,.07,6,14),mat('#3f8fd0'),0,1.120,-.38);co.rotation.x=.5;H.add(co);const legs=[[.24,-.25],[-.24,-.25],[.24,.55],[-.24,.55]].map(([x,z])=>{const g=new T3.Group();g.position.set(x,.6,z);g.add(mesh(new T3.CylinderGeometry(.12,.13,.6,7),a,0,-.3,0));H.add(g);return g});s.add(H);
  const bo=new T3.Group();{const w=mat('#fffaf0',{emissive:'#665c40'});bo.add(mesh(new T3.CylinderGeometry(.11,.11,.6,8),w));for(const y of[-.3,.3])for(const x of[-.1,.1])bo.add(mesh(new T3.SphereGeometry(.15,8,6),w,x,y,0))}bo.children[0].rotation.z=0;
  const log=new T3.CylinderGeometry(.42,.42,2.200,10),lm=mat('#8a5a33'),lc=mat('#e2bd85'),bu=mat('#37824d',{flatShading:true}),obs=[],LX=[-2.350,0,2.350];let lane=1,y=0,vy=0,t=45,dist=0,nextZ=22,sc=0,sp=12,hurt=0,F=0,seed=3;const rn=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const spawn=()=>{const z=-62,k=rn(),fr=rn()*3|0;const put=(T,l,zz=z)=>{let o;if(T=='b'){o=bo.clone();o.position.y=1;o.rotation.z=.5}else if(T=='l'){o=new T3.Group();const q=mesh(log,lm,0,.42,0);q.rotation.z=Math.PI/2;o.add(q);for(const x of[-1.110,1.110]){const e=mesh(new T3.CylinderGeometry(.34,.34,.04,10),lc,x,.42,0);e.rotation.z=Math.PI/2;o.add(e)}}else{o=new T3.Group();ball(.75,bu,0,.6,0,o);ball(.5,bu,.55,.45,.1,o);ball(.5,bu,-.55,.42,0,o)}o.position.x=LX[l];o.position.z=zz;G.add(o);obs.push({o,T,l})};
@@ -1673,7 +2885,7 @@ function gRally(A){const {T3,r,s,l,mat,mesh,off}=scene3(A,'#8ed8f5');s.fog=new T
  [['b',.07,0],['m',.13,-2.5],['h',.17,2.6],['b',.22,3],['h',.28,-1],['m',.33,2],['b',.38,-3],['h',.44,3],['h',.47,-3],['b',.52,1],['m',.58,-2],['h',.63,1.5],['b',.68,-2.6],['m',.74,2.8],['h',.8,-2.8],['b',.85,2.5],['m',.92,0]].forEach(q=>put(...q));
  /* fyrhjuling med förare */
  const so=new T3.IcosahedronGeometry(1,1),kart=k=>{const g=new T3.Group(),b=new T3.Group();g.add(b);const co=mat(PCOL[k]),dk=mat('#2a2140');b.add(mesh(new T3.BoxGeometry(1.1,.4,2),co,0,.75,0),mesh(new T3.BoxGeometry(1.5,.16,.6),co,0,.95,.75),mesh(new T3.BoxGeometry(1.5,.16,.6),co,0,.95,-.75),mesh(new T3.BoxGeometry(.6,.22,.9),dk,0,1.05,-.2),mesh(new T3.BoxGeometry(1.2,.08,.1),dk,0,1.5,.55));const wg=new T3.CylinderGeometry(.46,.46,.4,12),ws=[];for(const x of[-.75,.75])for(const z of[-.75,.75]){const q=mesh(wg,dk,x,.46,z);q.rotation.z=Math.PI/2;g.add(q);ws.push(q)}
-  const B=(R,c,x,y,z,sx=1,sy=1,sz=1)=>{const q=mesh(so,mat(c,{flatShading:k!='lana'}),x,y,z);q.scale.set(R*sx,R*sy,R*sz);b.add(q);return q};if(k=='lana'){B(.4,S.look.top,0,1.55,-.2,1,1.15,.8);B(.42,'#f6c9a0',0,2.25,-.1);B(.46,S.look.hair,0,2.36,-.2,1,.95,1);B(.24,S.look.hair,0,2.2,-.72,.8,1.5,.8);B(.12,S.look.top,0,2.4,-.6)}else if(k=='hera'){B(.45,'#e3a766',0,1.5,-.2);B(.42,'#e3a766',0,2.15,0);B(.24,'#f1c288',0,2.05,.32);B(.08,'#2a2140',0,2.1,.54);B(.22,'#c98a4a',-.42,2.1,0,.5,1.3,1);B(.22,'#c98a4a',.42,2.1,0,.5,1.3,1);B(.24,'#f1c288',0,2.5,0)}else if(k=='ika'){B(.45,'#2b2a36',0,1.5,-.2);B(.38,'#2b2a36',0,2.1,0);B(.22,'#fbf8f2',0,2.05,.28,.8,1,1.3);B(.08,'#15141c',0,2.1,.58);B(.17,'#2b2a36',-.26,2.45,0,.7,1.4,.5);B(.17,'#2b2a36',.26,2.45,0,.7,1.4,.5)}else{B(.46,'#f7f7fb',0,1.45,-.2,1,.9,1.2);B(.17,'#f7f7fb',0,2,.05,1,2.6,1);B(.27,'#f7f7fb',0,2.5,.1);B(.14,'#f08a24',0,2.46,.42,.8,.5,1.7)}s.add(g);return{g,b,ws}};
+  const B=(R,c,x,y,z,sx=1,sy=1,sz=1)=>{const q=mesh(so,mat(c,{flatShading:k!='lana'}),x,y,z);q.scale.set(R*sx,R*sy,R*sz);b.add(q);return q};if(k=='lana'){B(.4,S.look.top,0,1.55,-.2,1,1.15,.8);B(.42,'#f6c9a0',0,2.25,-.1);B(.46,S.look.hair,0,2.36,-.2,1,.95,1);B(.24,S.look.hair,0,2.2,-.72,.8,1.5,.8);B(.12,S.look.top,0,2.4,-.6)}else if(k=='hera'){B(.45,'#e3a766',0,1.5,-.2);B(.42,'#e3a766',0,2.15,0);B(.24,'#f1c288',0,2.05,.32);B(.08,'#2a2140',0,2.1,.54);B(.22,'#c98a4a',-.42,2.1,0,.5,1.3,1);B(.22,'#c98a4a',.42,2.1,0,.5,1.3,1);B(.24,'#f1c288',0,2.5,0);fint3(T3,mat,b,.42,0,2.15)}else if(k=='ika'){B(.45,'#2b2a36',0,1.5,-.2);B(.38,'#2b2a36',0,2.1,0);B(.22,'#fbf8f2',0,2.05,.28,.8,1,1.3);B(.08,'#15141c',0,2.1,.58);B(.17,'#2b2a36',-.26,2.45,0,.7,1.4,.5);B(.17,'#2b2a36',.26,2.45,0,.7,1.4,.5)}else{B(.46,'#f7f7fb',0,1.45,-.2,1,.9,1.2);B(.17,'#f7f7fb',0,2,.05,1,2.6,1);B(.27,'#f7f7fb',0,2.5,.1);B(.14,'#f08a24',0,2.46,.42,.8,.5,1.7)}s.add(g);return{g,b,ws}};
  const P=A.pl.map((p,i)=>({...p,s:i>1?-3:-7.5,d:i%2?2.2:-2.2,v:0,bo:0,sl:0,sp:0,K:kart(p.k),bias:[0,.945,.955,.965][i]||.95,ln:rnd(-2,2),fin:0,yaw:0,st:0}));let F=0,rank=0,T0=0;const VM=25;
  const arrow=(h,k)=>k=='l'?IC.L:IC.R,st=A.hold(A.two?[[0,'l',IC.L,'left:12px;min-width:92px','a'],[0,'r',IC.R,'left:112px;min-width:92px','d'],[1,'l',IC.L,'right:112px;min-width:92px','ArrowLeft'],[1,'r',IC.R,'right:12px;min-width:92px','ArrowRight']]:[[0,'l',IC.L,'left:16px;min-width:140px;height:120px','ArrowLeft,a'],[0,'r',IC.R,'right:16px;min-width:140px;height:120px','ArrowRight,d']]);
  const cams=(A.two?[0,1]:[0]).map(()=>new T3.PerspectiveCamera(62,1,.1,220)),cp=cams.map(()=>null),v=new T3.Vector3(),v2=new T3.Vector3();
@@ -1920,7 +3132,7 @@ function lana3(K){const g=new K.T3.Group(),k=S.look,sk='#f6c9a0',b=K.piv(g,0,0,0
  const u=K.piv(g,.2,1.25,.05);K.cyl(u,'#8f5a2e',0,.45,0,.025,1);{const C=['#e84a4a','#ffcb3d','#3f8fd0','#4fae57','#ff7fa3','#8f62cc','#ff8f3d','#fffaf0'];for(let i=0;i<8;i++){const q=new K.T3.Mesh(new K.T3.SphereGeometry(1,3,5,i*Math.PI/4,Math.PI/4,0,1.15),K.M(C[i],{side:K.T3.DoubleSide}));q.position.y=.1;q.scale.set(1.05,.95,1.05);u.add(q)}}u.visible=false;
  return{g,b,l1,l2,a1,a2,h,t,u,pose(o){const s=Math.sin(o.ph)*o.run;l1.rotation.x=o.air?-.7:s*.95;l2.rotation.x=o.air?.5:-s*.95;l1.rotation.z=l2.rotation.z=0;a1.rotation.x=o.gl?0:o.air?-2.6:-s*.9;a2.rotation.x=o.gl?-2.9:o.air?-2.6:s*.9;a1.rotation.z=o.gl?-1.2:o.air?-.35:-.12;a2.rotation.z=o.gl?.1:o.air?.35:.12;b.position.y=o.air?0:Math.abs(Math.cos(o.ph))*.07*o.run;b.rotation.x=o.run*.1;t.rotation.x=.15+o.run*.7+Math.sin(o.ph*2)*.12;u.visible=!!o.gl;if(o.sit){l1.rotation.x=l2.rotation.x=-1.25;l1.rotation.z=-.35;l2.rotation.z=.35;a1.rotation.x=a2.rotation.x=-1.05}}}}
 const ben4=(K,p,c,L,w,h,r)=>L.map(([x,z])=>{const l=K.piv(p,x,h,z);K.cyl(l,c,0,-h/2,0,r,h);return l}),gang4=(l,ph,run,a=.8)=>l.forEach((q,i)=>q.rotation.x=Math.sin(ph+(i%2?0:3.14)+(i>1?1.6:0))*a*run);
-function hera3(K){const g=new K.T3.Group(),b=K.piv(g,0,0,0),a='#e3a766',f='#f1c288',d='#c98a4a';for(const [x,y,z,r,c] of[[0,.42,-.16,.24,a],[0,.44,.08,.24,a],[0,.47,-.3,.2,f],[.1,.56,0,.14,f],[-.1,.57,-.1,.14,f]])K.fluff(b,c,x,y,z,r);const h=K.piv(b,0,.7,.28);K.fluff(h,a,0,0,0,.21);K.fluff(h,f,.07,.16,0,.12);K.fluff(h,f,-.06,.17,-.02,.12);K.fluff(h,f,0,-.05,.17,.12);K.ball(h,'#21120c',0,-.01,.29,.045);for(const s of[-1,1]){K.fluff(h,d,s*.2,-.05,-.02,.07,.16,.11);K.ball(h,'#21120c',s*.09,.05,.185,.03)}K.ball(h,'#ff7f8f',0,-.13,.22,.04,.05,.03);const t=K.piv(b,0,.55,-.42);K.fluff(t,f,0,.08,-.06,.1);K.add(b,K.cy,'#3f8fd0',0,.6,.18,.17,.05,.17).rotation.x=.5;const l=ben4(K,b,a,[[-.12,.12],[.12,.12],[-.12,-.28],[.12,-.28]],0,.32,.06);return{g,pose(o){gang4(l,o.ph*1.3,o.run,.9);t.rotation.z=Math.sin(o.t*14)*.5;b.position.y=Math.abs(Math.sin(o.ph*1.3))*.07*o.run;h.rotation.x=o.dig?.7+Math.sin(o.t*20)*.3:0;b.rotation.x=o.dig?.3:0}}}
+function hera3(K){const g=new K.T3.Group(),b=K.piv(g,0,0,0),a='#e3a766',f='#f1c288',d='#c98a4a';for(const [x,y,z,r,c] of[[0,.42,-.16,.24,a],[0,.44,.08,.24,a],[0,.47,-.3,.2,f],[.1,.56,0,.14,f],[-.1,.57,-.1,.14,f]])K.fluff(b,c,x,y,z,r);const h=K.piv(b,0,.7,.28);K.fluff(h,a,0,0,0,.21);K.fluff(h,f,.07,.16,0,.12);K.fluff(h,f,-.06,.17,-.02,.12);K.fluff(h,f,0,-.05,.17,.12);K.ball(h,'#21120c',0,-.01,.29,.045);for(const s of[-1,1]){K.fluff(h,d,s*.2,-.05,-.02,.07,.16,.11);K.ball(h,'#21120c',s*.09,.05,.185,.03)}K.ball(h,'#ff7f8f',0,-.13,.22,.04,.05,.03);fint3(K.T3,K.M,h,.21);const t=K.piv(b,0,.55,-.42);K.fluff(t,f,0,.08,-.06,.1);K.add(b,K.cy,'#3f8fd0',0,.6,.18,.17,.05,.17).rotation.x=.5;const l=ben4(K,b,a,[[-.12,.12],[.12,.12],[-.12,-.28],[.12,-.28]],0,.32,.06);return{g,pose(o){gang4(l,o.ph*1.3,o.run,.9);t.rotation.z=Math.sin(o.t*14)*.5;b.position.y=Math.abs(Math.sin(o.ph*1.3))*.07*o.run;h.rotation.x=o.dig?.7+Math.sin(o.t*20)*.3:0;b.rotation.x=o.dig?.3:0}}}
 function ika3(K){const g=new K.T3.Group(),b=K.piv(g,0,0,0),k='#2b2a36',w='#fbf8f2';K.ball(b,k,0,.56,-.1,.23,.22,.42);K.ball(b,w,0,.52,.26,.2,.22,.18);const h=K.piv(b,0,.83,.36);K.ball(h,k,0,0,0,.19);K.ball(h,w,0,-.02,.1,.08,.17,.13);K.ball(h,w,0,-.07,.2,.1,.08,.15);K.ball(h,'#15141c',0,-.04,.35,.04);for(const s of[-1,1]){K.cone(h,k,s*.12,.2,-.03,.07,.2);K.ball(h,'#15141c',s*.09,.04,.165,.03)}const t=K.piv(b,0,.6,-.48);K.ball(t,k,0,-.06,-.12,.07,.08,.2);K.ball(t,w,0,-.1,-.3,.05);const l=ben4(K,b,w,[[-.13,.2],[.13,.2],[-.13,-.36],[.13,-.36]],0,.42,.055);return{g,pose(o){gang4(l,o.ph*1.1,o.run);t.rotation.y=Math.sin(o.t*5)*.3;b.position.y=o.sit?-.08:0;b.rotation.x=o.sit?-.3:0}}}
 function gas3(K,kr){const g=new K.T3.Group(),b=K.piv(g,0,0,0),w='#f7f7fb',o='#f08a24';K.ball(b,w,0,.5,-.05,.3,.27,.42);K.ball(b,'#cfd3e2',.24,.52,-.1,.08,.18,.3);K.ball(b,'#cfd3e2',-.24,.52,-.1,.08,.18,.3);K.cone(b,w,0,.6,-.5,.14,.3).rotation.x=-1.9;const h=K.piv(b,0,.62,.25);K.cyl(h,w,0,.25,.04,.09,.5);K.ball(h,w,0,.54,.08,.15);K.cone(h,o,0,.52,.29,.07,.22).rotation.x=1.571;for(const s of[-1,1])K.ball(h,'#15141c',s*.08,.59,.18,.025);if(kr){K.cyl(h,'#ffcb3d',0,.69,.06,.11,.07);for(let i=0;i<5;i++)K.cone(h,'#ffcb3d',Math.sin(i*1.257)*.1,.77,.06+Math.cos(i*1.257)*.1,.035,.1);K.ball(b,'#b8352b',0,.52,-.2,.33,.25,.36)}const l=[-1,1].map(s=>{const q=K.piv(b,s*.12,.28,0);K.cyl(q,o,0,-.13,0,.03,.28);K.box(q,o,0,-.26,.05,.13,.03,.2);return q});return{g,b,h,pose(q){l[0].rotation.x=Math.sin(q.ph)*.6;l[1].rotation.x=-Math.sin(q.ph)*.6;b.rotation.z=Math.sin(q.ph)*.09;h.rotation.x=q.diz?Math.sin(q.t*9)*.5:Math.sin(q.t*4)*.08}}}
 function kyck3(K){const g=new K.T3.Group();K.ball(g,'#ffd84a',0,.26,0,.24,.23,.26);K.ball(g,'#ffd84a',0,.52,.08,.16);K.cone(g,'#ef7d1a',0,.51,.27,.045,.12).rotation.x=1.571;for(const s of[-1,1]){K.ball(g,'#221813',s*.07,.56,.21,.022);K.ball(g,'#f2b526',s*.22,.27,-.02,.05,.12,.15);K.cyl(g,'#ef7d1a',s*.08,.04,0,.02,.1)}return g}
@@ -2063,7 +3275,7 @@ const LV3=[
  G.turn(-1);G.flat(8,6,{st:2});G.arena('col',4,{time:4.6});G.tramp(4.6);G.flat(10,7,{st:3});G.chick(-6,-8.4,{dy:1});G.hop(4,2.6,2.8,.6,{zig:1.6});G.gap(2.6);G.flat(12,8,{st:3});G.lock();G.cp();
  G.turn(-1);G.flat(6);G.fan(9);G.flat(9,7,{st:2});G.hop(3,3,5.6,-.6,{glid:1});G.gap(3);G.flat(8,7);G.hchick(-7,3);G.digtramp(4.6);G.flat(8,7,{st:3});G.mov('f',2);G.flat(8,6);G.dgate();
  G.turn(1);G.geese(3,24,8);G.roll(26,{iv:2});G.flat(8,7,{st:2});G.cp();G.turn(1);G.tip('Räkna ut talet och spring till en ruta med rätt svar!',5);G.flat(6);G.arena('mat',4,{time:8});G.hop(4,2.8,2.8,.5,{zig:1.5});G.gap(2.6);G.flat(8,7,{st:2});G.tip('Hoppa över bommen när den snurrar!',-1);G.spin({sp:1});G.fan(9);G.flat(8,7,{st:2});G.mov('u',2,{a:4.2});G.flat(9,7,{st:3});G.gap(3);G.goal()}},
-{n:'Kristallgrottan',guld:13,sky:'#241a4a',fog:'#3a2a70',k:'kris',natt:1,seed:11,lk:[['prbprbpr','bpr'],{t:'push',m:['######','#L...#','#.bb.#','#.x.x#','######']}],b(G){
+{n:'Kristallgrottan',guld:13,sky:'#241a4a',fog:'#3a2a70',k:'kris',natt:1,seed:11,lk:[['yrbyrbyr','byr'],{t:'push',m:['######','#L...#','#.bb.#','#.x.x#','######']}],b(G){
  G.tip('Det glittrar överallt! Följ kristallerna in i grottan.',2);G.flat(10,7,{st:3});G.hop(4,2.6,2.8,-.8,{zig:1.4});G.gap(2.8);G.flat(8,7);G.tip('Titta på plattorna och spring sedan i samma ordning!',-2);G.seq([3,4,4]);G.flat(8,6,{st:2});G.hchick(-5,2.4);
  G.turn(-1);G.hop(5,2.8,2.6,.3,{fall:1});G.gap(2.6);G.flat(8,7,{st:2});G.tip('Hoppa över bommen när den snurrar!',-1);G.spin({sp:1.2});G.gap(3);G.flat(6);G.cp();G.mov('u',2,{a:4.4});G.flat(9,7,{st:3});G.trio();G.tip('Tre plattor! Skicka en hund till varje sida, och ställ dig på den sista.',-13);
  G.turn(1);G.flat(8);G.arena('tass',4,{time:5});G.fan(8);G.flat(8,7);G.chick(-3,8.6,{dy:-.6});G.hop(3,2.6,6,-.4,{glid:1});G.gap(2.8);G.flat(12,8,{st:3});G.lock();G.cp();
@@ -2360,7 +3572,108 @@ const vedikon=n=>{const k=document.createElement('canvas');k.width=300;k.height=
 const UPPN=[['tufs',2,'Rädda Tufs'],['ved',5,'Bygg vedboden']],uppKlar=k=>k=='tufs'?S.upp.tufs:S.upp.vedklar,
  uppKarta=()=>{const lst=UPPN.filter(u=>S.done[u[1]]||uppKlar(u[0])||S.upp.ved&&u[0]=='ved');return lst.map(([k,,t])=>{const kl=uppKlar(k),[x,y]=k=='tufs'?[74,602]:[545,562],n=k=='ved'?kl?8:S.upp.ved||0:0;return `<g data-upp="${k}" role="button" aria-label="Uppdrag: ${t}" style="cursor:pointer" transform="translate(${x} ${y})">${k=='tufs'?(kl?`<image href="${kattikon()}" x="-40" y="-46" width="80" height="80"/>`:at(-50,-70,1,birch)+`<image href="${kattikon()}" x="-22" y="-66" width="42" height="42"/>`):n?`<image href="${vedikon(n)}" x="-72" y="-62" width="150" height="95"/>`:'<path d="M-52 26h104M-44 14h88" stroke="#d9a562" stroke-width="10" stroke-linecap="round"/><path d="M-36 2h72" stroke="#c98f4c" stroke-width="10" stroke-linecap="round"/>'}${kl?'':`<g class="blink2"><circle cx="46" cy="-40" r="20" fill="#ff6b5e" stroke="#fffaf0" stroke-width="5"/><path d="M46 -51V-39M46 -31v.1" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`}<rect x="${-t.length*5.6-10}" y="34" width="${t.length*11.2+20}" height="28" rx="11" fill="#fffaf0"/><text y="54" text-anchor="middle" font-size="19" font-weight="800" fill="#2a2140">${kl&&k=='tufs'?'Tufs':kl?'Vedboden':t}</text></g>`}).join('')},
  uppGo=k=>k=='tufs'?play3('tufs'):mini('ved');
-const start=d=>{if(d?.S){S=d.S;mig();save()}const v=d?.view;window.__t={play3,guldkarta,kroning,guldN,LV3,plan,lcup,skatten,puzzle,sol:{sudoS,lampS,lamp0,pushI,pushS,canS},play,mini,map,minis,koja,look,editor,cup,MG,LV,get S(){return S},ts(n){TS=n}};if(v?.s=='play'&&LV[v.n])play(v.n);else if(v?.s=='editor')editor();else if(v?.s=='koja')koja();else if(v?.s=='look')look();else if(v?.s=='g3'||v?.s=='g3map')guldkarta();else if(v?.s=='minis')minis();else if(v?.s=='mini'&&MG[v.id])mini(v.id,{next:v.next});else map(S.done[9]?v?.v:0)};
+/* ================= STALLKLOCKAN: ingången till klockan.html, ett eget lärospel om klockan =================
+   Klockan sitter på stallets gavel på kartan i värld 1 och visar rätt tid. klockan.html sparar själv i "stallklockan1", spelet i "lana1". */
+const klockK=()=>{const d=new Date(),m=d.getMinutes(),h=(d.getHours()%12+m/60)*30;return `<g id="klk" role="button" tabindex="0" aria-label="Stallklockan, lär dig klockan" style="cursor:pointer" transform="translate(280 473)"><circle r="40" fill="#0000"/><circle cy="3" r="29" fill="#0004"/><circle r="29" fill="#fffaf0" stroke="#ffcb3d" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<path d="M0-23V${i%3?-21:-18}" stroke="#2a2140" stroke-width="${i%3?2:3.5}" stroke-linecap="round" transform="rotate(${i*30})"/>`).join('')}<path d="M0 0V-11" stroke="#e84a4a" stroke-width="5.500" stroke-linecap="round" transform="rotate(${h})"/><path d="M0 0V-17" stroke="#3f8fd0" stroke-width="4" stroke-linecap="round" transform="rotate(${m*6})"/><circle r="3.500" fill="#2a2140"/><g transform="translate(-36 -70)"><rect x="-52" y="-16" width="104" height="32" rx="12" fill="#fffaf0"/><text y="7" text-anchor="middle" font-size="22" font-weight="800" fill="#2a2140">Klockan</text></g></g>`};
+/* #gard: när Lana kommer tillbaka ska hon hamna på gårdskartan, där klockan sitter */
+const klockGo=()=>{save();location.href='klockan.html'},franKlockan=()=>{if(location.hash!='#gard')return false;history.replaceState(null,'',location.pathname+location.search);return true};
+const klockOn=()=>{const k=$('#klk');if(!k)return;const go=()=>{click();klockGo()};k.onclick=go;k.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}};
+/* ================= SLINGOR: natten (värld 3) och Karibien (värld 4) =================
+ Egna melodier, bara Web Audio. Noter 'tonnummer(MIDI):slag', 0 = paus. Spelas av MUS i 28_musik.js. */
+const SLINGOR=(()=>{
+const hz=m=>440*2**((m-69)/12);
+const KLANG={
+ /* [vågform, frekvensfaktor, styrka, avklingning i s (0 = hållen ton)] */
+ klocka:[['sine',1,1,.9],['sine',4,.12,.25],['sine',2,.18,.5]],spoke:[['sine',1,1,0],['triangle',1,.25,0]],knapp:[['triangle',1,1,.22],['sine',2,.3,.12]],bas:[['sine',1,1,0],['triangle',2,.28,0]],
+ stal:[['sine',1,1,.65],['sine',2,.42,.4],['sine',3.01,.16,.2],['triangle',1,.15,.3]],skank:[['triangle',1,1,.13],['square',1,.12,.1]],orgel:[['sine',1,1,0],['sine',2,.4,0]]};
+function ljud(c,ut,m,t,l,v,k,o={}){for(const [w,f,a,d] of KLANG[k]){const q=c.createOscillator(),g=c.createGain();let slut;q.type=w;q.frequency.setValueAtTime(hz(m)*f,t);
+ if(o.glid)q.frequency.linearRampToValueAtTime(hz(m+o.glid)*f,t+l);
+ if(o.vib){const L=c.createOscillator(),G=c.createGain();L.frequency.value=5;G.gain.setValueAtTime(0,t);G.gain.linearRampToValueAtTime(hz(m)*f*.012,t+Math.min(.5,l*.6));L.connect(G).connect(q.frequency);L.start(t);L.stop(t+l+.2)}
+ g.gain.setValueAtTime(.0001,t);if(d){g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,slut=t+d*(l>1?1.5:1.1))}
+ else{const i=o.vib?.09:.02;g.gain.linearRampToValueAtTime(v*a,t+i);g.gain.linearRampToValueAtTime(v*a*.7,t+Math.max(i+.01,l*.8));g.gain.linearRampToValueAtTime(.0001,slut=t+l+.08)}
+ q.connect(g).connect(ut);q.start(t);q.stop(slut+.02)}}
+let brusB;function brus(c,ut,t,l,v,f){if(!brusB||brusB.c!=c){const b=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),d=b.getChannelData(0);let r=7;for(let i=0;i<d.length;i++)d[i]=(r=r*16807%2147483647)/1073741824-1;brusB={c,b}}
+ const s=c.createBufferSource(),F=c.createBiquadFilter(),g=c.createGain();s.buffer=brusB.b;F.type='bandpass';F.frequency.value=f;F.Q.value=1.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l);s.connect(F).connect(g).connect(ut);s.start(t);s.stop(t+l+.01)}
+const noter=(r,f)=>{let p=0;for(const s of r.split(' ')){const [m,l]=s.split(':').map(Number);if(m)f(m,p,l);p+=l}};
+return{
+natt:{vol:.3,bpm:104,lp:3600,eko:.3,
+ ack:'Am Am Dm E Am F E Am Dm Am Dm E F C B7 E Am Am Dm E Am F E Am'.split(' '),
+ A:{Am:[45,57,60,64],Dm:[38,57,62,65],E:[40,56,59,64],F:[41,57,60,65],C:[36,55,60,64],B7:[35,57,59,63]},
+ mel:['69:.5 0:.5 72:.5 0:.5 76:1 75:1','76:.5 72:.5 69:1 0:2','74:.5 0:.5 77:.5 0:.5 81:1 80:1','76:2 71:1 0:1','69:.5 0:.5 72:.5 0:.5 76:1 81:1','77:1 76:.5 74:.5 72:2','71:.5 0:.5 74:.5 0:.5 80:1 76:1','69:2 0:2',
+ '81:2 77:1 74:1','76:3 0:1','77:1 76:1 74:1 77:1','80:2 76:2','81:2 84:1 81:1','79:2 76:2','78:1 75:1 71:1 75:1','76:3 0:1',
+ '69:.5 0:.5 72:.5 0:.5 76:1 75:1','76:.5 72:.5 69:1 0:1 69:.5 71:.5','74:.5 0:.5 77:.5 0:.5 81:1 80:1','76:1 77:.5 76:.5 71:1 0:1','69:.5 0:.5 72:.5 0:.5 76:1 81:1','84:1 81:.5 77:.5 72:2','71:.5 0:.5 74:.5 0:.5 80:1 76:1','69:2 0:2'],
+ takt(c,u,i,t){const B=60/this.bpm,a=this.A[this.ack[i]],mitt=i>=8&&i<16;
+  noter(this.mel[i],(m,p,l)=>{if(mitt)ljud(c,u,m,t+p*B,l*B*.95,.1,'spoke',{vib:1});else{ljud(c,u,m,t+p*B,l*B,.2,'klocka');if(i>=16)ljud(c,u,m-12,t+p*B,l*B,.07,'knapp')}});
+  [0,1,2,3].forEach(q=>ljud(c,u,a[0]+[0,12,7,12][q]-(a[0]>42&&q%2?0:0),t+q*B,B*.42,q%2?.09:.15,'bas'));
+  [.5,1.5,2.5,3.5].forEach((q,j)=>[1+j%2,3].forEach(k=>ljud(c,u,a[k],t+q*B,.2,.055,'knapp')));
+  for(const q of[1,3])brus(c,u,t+q*B,.05,.05,2600);
+  /* uggla i pauserna */
+  if(i%8==7){ljud(c,u,64,t+2.2*B,.28,.09,'spoke',{glid:-1});ljud(c,u,64,t+3*B,.55,.09,'spoke',{glid:-2,vib:1})}}},
+karibien:{vol:.24,bpm:78,lp:5200,eko:.2,
+ ack:'G C G D G Em C/D G Em Bm C G Em Bm Am D G C G D G Em C/D G'.split(' '),
+ A:{G:[43,59,62,67],C:[36,60,64,67],D:[38,57,62,66],Em:[40,59,64,67],Bm:[35,59,62,66],Am:[45,57,60,64]},
+ mel:['0:.5 71:.5 74:.5 76:1 74:.5 71:1','72:.5 76:1 74:.5 72:1 0:1','0:.5 71:.5 74:.5 79:1 76:.5 74:1','69:1.5 74:.5 69:1 0:1','0:.5 71:.5 74:.5 76:1 79:.5 76:1','76:.5 79:1 76:.5 71:1 0:1','0:.5 72:.5 76:.5 72:.5 74:.5 69:1 66:.5','67:2 0:2',
+ '79:1.5 78:.5 76:1 71:1','74:1.5 71:.5 78:2','76:.5 72:.5 76:.5 79:1.5 76:1','74:3 0:1','79:1.5 81:.5 83:1 79:1','78:1.5 74:.5 71:2','72:.5 76:.5 81:1 79:.5 76:1.5','78:1 76:.5 74:1.5 0:1',
+ '0:.5 71:.5 74:.5 76:1 74:.5 71:1','72:.5 76:1 79:.5 76:.5 72:.5 0:1','0:.5 71:.5 74:.5 79:1 83:.5 79:1','78:.5 76:.5 74:.5 69:1.5 0:1','0:.5 71:.5 74:.5 76:1 79:.5 76:1','76:.5 79:1 76:.5 71:1 0:1','0:.5 72:.5 76:.5 72:.5 74:.5 69:1 66:.5','67:2 0:2'],
+ takt(c,u,i,t){const B=60/this.bpm,n=this.ack[i].split('/'),A=q=>this.A[q>=2&&n[1]||n[0]],mitt=i>=8&&i<16;
+  noter(this.mel[i],(m,p,l)=>{ljud(c,u,m,t+p*B,l*B,.2,'stal');if(i>=16)ljud(c,u,m-12,t+p*B,l*B*.8,.05,'orgel')});
+  /* skank på alla "och" */
+  [.5,1.5,2.5,3.5].forEach(q=>A(q).slice(1).forEach(m=>ljud(c,u,m,t+q*B,.1,.075,'skank')));
+  if(mitt)A(0).slice(1).forEach(m=>ljud(c,u,m,t,B*(n[1]?1.9:3.8),.022,'orgel'));
+  [[0,.7,0],[1,.4,0],[1.5,.4,7],[2.5,.4,12],[3,.6,7]].forEach(([q,l,s])=>ljud(c,u,A(q)[0]+s,t+q*B,l*B,.17,'bas'));
+  /* one drop: kagge och kantslag på 2 och 4, shaker på åttondelar */
+  for(const q of[1,3]){ljud(c,u,40,t+q*B,.12,.22,'bas',{glid:-12});brus(c,u,t+q*B,.05,.22,1700)}
+  for(let q=0;q<4;q+=.5)brus(c,u,t+q*B,.035,q%1?.1:.05,6500)}}};
+})();
+/* ================= MUSIK =================
+ Egna slingor, spelas med Web Audio utan ljudfiler, 24 takter 4/4 var. Gården finns här, natten och Karibien i 28a_slingor.js.
+ Natten hörs i värld 3 och Karibien i värld 4, både på kartan och i banorna. Annars spelas gården.
+ Hörs på kartan, i banorna, kojan och menyerna. Tyst i minispelen och Guldvärlden, där ljudet ibland är en del av uppgiften.
+ S.mus=false stänger bara av musiken. S.snd=false tystar allt. */
+const MUS=(()=>{
+ const BPM=92,B=60/BPM,GARD={vol:.25,bpm:BPM,lp:4200,eko:.22,takt:(c,ut,i,t)=>takt(ut,i,t)};
+ const ACK={D:[38,57,62,66,69],Bm:[35,54,59,62,66],G:[43,55,59,62,67],A:[45,57,61,64,69],'F#m':[42,54,57,61,66],Em:[40,55,59,64,67]};
+ const ack='D Bm G A D F#m G A/D G D Em A Bm G Em A D Bm G A D F#m G A/D'.split(' ');
+ /* tonnummer:slag, 0 = paus */
+ const mel=['78:1.5 81:.5 76:1 74:1','71:1 74:.5 76:.5 78:2','79:1.5 78:.5 74:1 71:1','76:3 0:1',
+  '78:1.5 81:.5 83:1 81:1','81:1 78:.5 76:.5 73:2','74:1 71:.5 74:.5 79:1 76:1','73:1 76:1 74:2',
+  '83:1 81:.5 79:.5 74:2','81:1 78:.5 79:.5 81:2','79:1 78:.5 76:.5 71:2','73:1 76:.5 79:.5 76:2',
+  '78:1.5 74:.5 71:1 74:1','83:1.5 81:.5 79:1 74:1','76:1 79:1 78:.5 76:.5 71:1','76:3 0:1',
+  '78:1.5 81:.5 76:1 74:1','71:1 74:.5 76:.5 78:1 81:1','83:1.5 81:.5 79:1 74:1','76:2 73:1 76:1',
+  '78:1.5 81:.5 83:1 81:1','81:1 78:.5 76:.5 73:2','74:1 76:.5 78:.5 79:1 76:1','73:1 76:1 74:2'];
+ const DOSA=[['sine',1,1,1.1],['sine',3,.13,.28],['triangle',2,.1,.5]],FLOJT=[['triangle',1,1,0],['sine',2,.12,0]],KOMP=[['triangle',1,1,.7]],BAS=[['sine',1,1,0],['triangle',1,.3,0]];
+ const ton=(ut,m,t,l,v,del)=>{for(const [w,k,a,d] of del){const o=ac.createOscillator(),g=ac.createGain();let slut;o.type=w;o.frequency.value=440*2**((m-69)/12)*k;g.gain.setValueAtTime(.0001,t);
+  if(d){g.gain.linearRampToValueAtTime(v*a,t+.008);slut=t+Math.max(d,Math.min(l*1.3,d*1.8));g.gain.exponentialRampToValueAtTime(.0001,slut)}
+  else{g.gain.linearRampToValueAtTime(v*a,t+(del==FLOJT?.07:.02));g.gain.linearRampToValueAtTime(v*a*.65,t+l*.8);g.gain.linearRampToValueAtTime(.0001,slut=t+l+.09)}
+  o.connect(g).connect(ut);o.start(t);o.stop(slut+.02)}};
+ const takt=(ut,i,t)=>{const mitt=i>=8&&i<16;let p=0;
+  for(const s of mel[i].split(' ')){const [m,l]=s.split(':').map(Number);if(m){if(mitt)ton(ut,m,t+p*B,l*B*.94,.13,FLOJT);else ton(ut,m,t+p*B,l*B,p%2?.2:.22,DOSA);if(i>=16)ton(ut,m-12,t+p*B,l*B*.94,.055,FLOJT)}p+=l}
+  const n=ack[i].split('/');[1,3,2,4,3,2,4,3].forEach((k,j)=>ton(ut,ACK[j>3&&n[1]||n[0]][k],t+j*B/2,B,(j%4?.05:.065)*(mitt?1.15:1),KOMP));
+  [0,2].forEach(q=>ton(ut,ACK[q&&n[1]||n[0]][0]+(q&&!n[1]?7:0),t+q*B,B*1.7,q?.1:.15,BAS))};
+ /* nu = det som spelar: {ut, vol, nasta}. Takten sparas i nr för varje slinga, så musiken fortsätter där den slutade */
+ let nu=null,vol=0;const nr=new Map();
+ const slinga=()=>{const th=view.s=='play'?LV[view.n]?.th:0,v=view.s=='map'?view.v:0;return v==2||th==9||th==10?SLINGOR.natt:v==3||th==11||th==12?SLINGOR.karibien:GARD};
+ const vill=()=>S.snd&&S.mus!==false&&!document.hidden&&!['mini','g3'].includes(view.s);
+ const sluta=()=>{const {m}=nu,t=ac.currentTime;nu=null;m.gain.cancelScheduledValues(t);m.gain.setTargetAtTime(0,t,.12);setTimeout(()=>m.disconnect(),900)};
+ const borja=x=>{const m=ac.createGain(),ut=ac.createGain(),f=ac.createBiquadFilter(),d=ac.createDelay(1),e=ac.createGain();m.gain.value=0;f.type='lowpass';f.frequency.value=x.lp;d.delayTime.value=45/x.bpm;e.gain.value=x.eko;
+  ut.connect(f).connect(m);f.connect(d).connect(e);e.connect(m);e.connect(d);m.connect(ac.destination);vol=0;nu={m,ut,x,nasta:ac.currentTime+.15}};
+ const tick=()=>{try{if(!ac||ac.state!='running')return;if(!vill()){if(nu)sluta();return}const x=slinga();if(nu&&nu.x!=x)sluta();if(!nu)borja(x);
+  /* sänk medan spelet pratar */
+  const v=window.speechSynthesis?.speaking?x.vol*.4:x.vol;if(v!=vol){vol=v;nu.m.gain.setTargetAtTime(v,ac.currentTime,.25)}
+  if(nu.nasta<ac.currentTime)nu.nasta=ac.currentTime+.1;
+  if(nu.nasta-ac.currentTime<.6){const i=nr.get(x)||0;x.takt(ac,nu.ut,i,nu.nasta);nr.set(x,(i+1)%24);nu.nasta+=240/x.bpm}}catch(e){}};
+ setInterval(tick,200);
+ /* iPad släpper bara fram ljud efter en tryckning */
+ const vack=()=>{if(!S.snd||S.mus===false||document.hidden)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()?.catch?.(()=>{})}catch(e){}};
+ for(const e of['click','touchend','keydown'])addEventListener(e,vack,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend()?.catch?.(()=>{});else vack()});
+ return{vack,get lage(){return{spelar:!!nu,slinga:!nu?'':nu.x==SLINGOR.natt?'natt':nu.x==SLINGOR.karibien?'karibien':'gard',vol,ac:ac?.state}}}})();
+window.__mus=()=>MUS.lage;
+/* notknapp bredvid ljudknappen på kartan */
+{const karta=map;map=vv=>{karta(vv);const s=$('#snd');if(!s)return;const pa=S.snd&&S.mus!==false,b=document.createElement('button');b.className='b i';b.id='mus';b.setAttribute('aria-label',pa?'Stäng av musiken':'Sätt på musiken');
+ b.innerHTML=svg('0 0 26 26',`<path d="M10 20V6L21 3.500V17" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="7" cy="20" rx="4" ry="3.200" fill="currentColor"/><ellipse cx="18" cy="17" rx="4" ry="3.200" fill="currentColor"/>${pa?'':'<path d="M3 3L23 24" stroke="#e84a4a" stroke-width="3.500" stroke-linecap="round"/>'}`,'width="28" height="28"');
+ b.onclick=()=>{if(pa)S.mus=false;else{S.mus=true;S.snd=true}save();MUS.vack();map(view.v);click()};s.after(b)}}
+const start=d=>{if(d?.S){S=d.S;mig();save()}const v=d?.view;window.__t={nattslut,festslut,win,play3,guldkarta,kroning,guldN,LV3,plan,lcup,skatten,puzzle,sol:{sudoS,lampS,lamp0,pushI,pushS,canS},play,mini,map,minis,koja,look,editor,cup,MG,LV,get S(){return S},ts(n){TS=n}};if(v?.s=='play'&&LV[v.n])play(v.n);else if(v?.s=='editor')editor();else if(v?.s=='koja')koja();else if(v?.s=='look')look();else if(v?.s=='g3'||v?.s=='g3map')guldkarta();else if(v?.s=='minis')minis();else if(v?.s=='mini'&&MG[v.id])mini(v.id,{next:v.next});else map(S.done[9]?v?.v:0)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,view}));hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>

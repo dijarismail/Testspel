@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Stallklockan</title>
+<meta name="claude:search" content="Stallklockan är ett svenskt lärospel för barn som övar på klockan. Man vrider visarna på en stor klocka på en röd ladugård till rätt tid, eller läser av klockan och väljer svar. Vid varje rätt svar kommer ett djur hem till staketet. Sex nivåer från hela timmar till digital tid. Clock learning game, telling time in Swedish.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{--ink:#3a1a14;--red:#a5352a;--sun:#ffc93c;--blue:#1f5fa8;--cream:#fff8e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:linear-gradient(#7cc8ee,#d8f0f7 62%);color:var(--ink);font:500 18px/1.35 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:700 18px/1.15 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:16px;min-height:48px;padding:8px 16px;cursor:pointer;box-shadow:0 4px 0 #0003;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+#app{min-height:100%;display:grid;grid-template:auto auto minmax(300px,1fr) auto/minmax(0,1fr);grid-template-areas:"top" "ask" "stage" "act";gap:10px;padding:12px 16px 18px;overflow:clip}
+@media (min-width:640px) and (orientation:landscape){#app{height:100%;grid-template:auto minmax(0,.6fr) minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"top top" "stage ask" "stage act";column-gap:24px}#ask{align-self:end}#act{align-self:start}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<style>
+header{grid-area:top;position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
+#levels{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;flex:1 1 640px}
+#levels button{flex:none;font-size:16px;min-height:44px;padding:6px 14px}
+#levels button[aria-pressed=true]{background:var(--sun)}
+.hem{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 20px 8px 14px;border-radius:20px;background:var(--sun);color:var(--ink);font-size:21px;font-weight:800;text-decoration:none;box-shadow:0 5px 0 #0003;touch-action:manipulation}
+.hem:active{transform:translateY(4px);box-shadow:0 1px 0 #0003}
+#levels .last{opacity:.6;box-shadow:none}
+#mode{display:flex;background:#fff8e6;border-radius:16px;box-shadow:0 4px 0 #0003}
+#mode button{background:none;box-shadow:none;font-size:16px;min-height:44px;padding:6px 14px}
+#mode button[aria-pressed=true]{background:var(--blue);color:#fff}
+</style>
+<header>
+<a id="hem" class="hem" href="index.html#gard" aria-label="Tillbaka till Lanas äventyr"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 16H5M14 7L5 16L14 25"/></svg>Tillbaka</a>
+<h1>Stallklockan</h1>
+<div id="mode" role="group" aria-label="Spelsätt"><button data-m="set">Ställ</button><button data-m="read">Läs av</button></div>
+<div id="levels" role="group" aria-label="Nivå"></div>
+</header>
+<style>
+#ask{grid-area:ask;position:relative;z-index:2;background:var(--cream);border-radius:22px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;box-shadow:0 5px 0 #0002}
+#lead{margin:0;font-size:16px}
+#goal{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.08;font-weight:800;grid-column:1;text-wrap:balance}
+#goal.dig{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#say{grid-column:2;grid-row:1/3;width:60px;height:60px;padding:12px;border-radius:50%;background:var(--sun)}
+#msg{grid-column:1/-1;margin:2px 0 0;min-height:1.35em;font-size:17px}
+#msg.ok{color:#23662c;font-weight:700}
+#msg.no{color:#9a2c20;font-weight:700}
+</style>
+<section id="ask">
+<p id="lead">Ställ klockan på</p>
+<p id="goal">tre</p>
+<button id="say" aria-label="Lyssna"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="#3a1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14h6l8-7v22l-8-7H5z" fill="#3a1a14"/><path d="M24 13q4 5 0 10M29 9q7 9 0 18"/></svg></button>
+<p id="msg" aria-live="polite"></p>
+</section>
+<style>
+#stage{grid-area:stage;position:relative;z-index:0;display:grid}
+#scene{width:100%;height:100%;overflow:visible;position:absolute;inset:0}
+#dial{cursor:grab;touch-action:none;outline-offset:6px}
+#dial.still{cursor:default}
+.pet{animation:up .5s cubic-bezier(.3,1.6,.5,1)}
+.party .pet{animation:hop .5s ease-in-out infinite alternate}
+.party .pet:nth-child(even){animation-delay:.25s}
+@keyframes up{from{transform:translateY(90px)}}
+@keyframes hop{to{transform:translateY(-16px)}}
+#dial text{font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
+</style>
+<div id="stage">
+<svg id="scene" viewBox="0 -40 600 640" preserveAspectRatio="xMidYMid meet">
+<defs>
+<pattern id="planks" width="30" height="60" patternUnits="userSpaceOnUse"><rect width="30" height="60" fill="#a5352a"/><rect width="3" height="60" fill="#87271f"/></pattern>
+<pattern id="fence" width="100" height="100" x="0" y="500" patternUnits="userSpaceOnUse"><rect x="0" y="22" width="100" height="16" fill="#fffaf0"/><rect x="0" y="34" width="100" height="4" fill="#d9cdb4"/><rect x="0" y="58" width="100" height="16" fill="#fffaf0"/><rect x="0" y="70" width="100" height="4" fill="#d9cdb4"/><path d="M41 100V8l9-8 9 8v92z" fill="#fffaf0"/><path d="M53 100V3l6 5v92z" fill="#d9cdb4"/></pattern>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc152"/><stop offset="1" stop-color="#4f8f35"/></linearGradient>
+</defs>
+<circle cx="560" cy="30" r="44" fill="#ffe27a"/>
+<g fill="#fff" opacity=".9"><path d="M-60 90q4-32 38-28 14-28 44-12 32-6 32 40z"/><path d="M620 170q4-26 34-24 12-24 40-10 28-4 28 34z"/></g>
+<path d="M-3000 420Q-1500 300-300 400T300 380T900 390T3600 380V700H-3000z" fill="#a9d38a"/>
+<rect x="-3000" y="440" width="6600" height="420" fill="url(#grass)"/>
+<rect x="-3000" y="859" width="6600" height="3000" fill="#4f8f35"/>
+<path d="M50 215L300-24L550 215V545H50z" fill="url(#planks)"/>
+<path d="M300-24L550 215V545H470V160z" fill="#3a1a14" opacity=".13"/>
+<path d="M50 215V545M550 215V545" stroke="#fffaf0" stroke-width="12"/>
+<path d="M24 236L300-28L576 236" fill="none" stroke="#3b3234" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 238L300-6L556 238" fill="none" stroke="#fffaf0" stroke-width="8"/>
+<g id="dial" tabindex="0" role="application" aria-label="Klocka. Piltangenterna vrider visarna."></g>
+<g id="pets"></g>
+<rect x="-3000" y="500" width="6600" height="100" fill="url(#fence)"/>
+</svg>
+</div>
+<style>
+#act{grid-area:act;position:relative;z-index:2;display:grid;gap:12px}
+#go{font-size:26px;font-weight:800;min-height:64px;background:var(--sun)}
+#opts{display:grid;gap:10px}
+#opts button{font-size:22px;min-height:58px}
+#opts button.no{opacity:.45}
+#opts button.ok{background:#bfe8a4}
+.two{display:flex;gap:10px;flex-wrap:wrap}
+.two button{flex:1 1 130px;font-size:16px}
+.two button[aria-pressed=true]{background:#cfe4fa}
+</style>
+<section id="act">
+<div id="opts" hidden></div>
+<button id="go">Klar!</button>
+<div class="two"><button id="help" aria-pressed="false">Visa minuter</button><button id="mute" aria-pressed="true">Rösten är på</button></div>
+</section>
+</main>
+<style>
+#fris{position:fixed;inset:0;z-index:10}
+#fcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#ftop{position:absolute;left:16px;right:16px;top:12px;display:flex;gap:12px;align-items:flex-start;pointer-events:none}#ftop>*{pointer-events:auto}
+#ftop .kort{flex:1;max-width:620px;background:var(--cream);border-radius:22px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 #0002}
+#ftop .kort div{flex:1}#frub{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.1;font-weight:800}#frad{margin:2px 0 0;font-size:19px}
+#fsay{flex:none;width:56px;height:56px;padding:10px;border-radius:50%;background:var(--sun)}
+#fbar{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));width:min(560px,80vw);height:26px;margin-left:calc(min(560px,80vw)/-2);border-radius:13px;background:#3a1a1433;overflow:hidden}#fbar i{display:block;height:100%;width:0;background:var(--sun);border-radius:13px;transition:width .2s}
+#fval{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center}
+#fsak{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 12px}#fsak button{position:relative;width:88px;height:88px;padding:4px;border-radius:22px}#fsak canvas{width:80px;height:80px;display:block}#fsak [aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 5px var(--ink)}#fsak b{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;border-radius:12px;padding:3px 8px;font-size:15px}
+#fklar{font-size:26px;font-weight:800;min-height:64px;min-width:240px;background:var(--sun)}
+</style>
+<section id="fris" aria-label="Frisera Hera" hidden>
+<canvas id="fcv" aria-label="Dra med fingret över Hera"></canvas>
+<div id="ftop"><a class="hem" href="index.html#gard" aria-label="Tillbaka till Lanas äventyr"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 16H5M14 7L5 16L14 25"/></svg>Tillbaka</a><div class="kort"><div><p id="frub"></p><p id="frad" aria-live="polite"></p></div><button id="fsay" aria-label="Lyssna"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="#3a1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14h6l8-7v22l-8-7H5z" fill="#3a1a14"/><path d="M24 13q4 5 0 10M29 9q7 9 0 18"/></svg></button></div></div>
+<div id="fbar"><i></i></div>
+<div id="fval" hidden><div id="fsak" role="group" aria-label="Välj något fint"></div><button id="fklar">Klar! Till klockan</button></div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i), W=['tolv','ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva'];
+const LEVELS=[
+ {n:'Hela timmar',m:[0]},{n:'Halv',m:[30]},{n:'Kvart',m:[15,45]},
+ {n:'Över och i',m:[5,10,20,40,50,55]},{n:'Runt halv',m:[25,35]},
+ {n:'Digitalt',m:[0,5,10,15,20,25,30,35,40,45,50,55],dig:1}];
+const PRE={0:'',5:'fem över',10:'tio över',15:'kvart över',20:'tjugo över',25:'fem i halv',30:'halv',35:'fem över halv',40:'tjugo i',45:'kvart i',50:'tio i',55:'fem i'};
+const mod=(a,b)=>((a%b)+b)%b;
+const words=t=>{const h=Math.floor(t/60),m=t%60;return (PRE[m]+' '+W[(h+(m>=25?1:0))%12]).trim()};
+const digi=(t,pm)=>{const h=Math.floor(t/60)||12,m=t%60;return String(pm&&h<12?h+12:h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+
+/* Sparat: stjärnor, svåra tider, val */
+const KEY='stallklockan1';
+let S={level:0,mode:'set',stars:{},miss:{},voice:true,help:false,home:0,oppen:null,fris:0,fint:null};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* FIGURER, skrivs av klockan/figurer.js */
+const P2={},pth=(c,d,f)=>{c.fillStyle=f;c.fill(P2[d]=P2[d]||new Path2D(d))};
+const ci=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()},ln=(c,x,y,X,Y,w,f)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()};
+const FINT=[['Röd rosett',c=>rosett(c,'#e84a4a')],['Blå rosett',c=>rosett(c,'#3f8fd0')],
+ ['Blomma',c=>{for(let i=0;i<6;i++)ci(c,11+Math.cos(i*1.047)*3.4,-40+Math.sin(i*1.047)*3.4,2.4,'#ff7fb0');ci(c,11,-40,2.4,'#ffcb3d')}],
+ ['Halsduk',c=>{pth(c,'M5-23Q12-17 20-20L19-15Q12-12 5-18Z','#4fae57');pth(c,'M8-17L15-15L11-4L5-6Z','#4fae57');pth(c,'M6.500-10L12.800-8.500L12-6L5.800-7.800Z','#fff8')}],
+ ['Solglasögon',c=>{ln(c,8,-32,24,-31,1.4,'#2a2140');c.fillStyle='#2a2140';c.beginPath();c.roundRect(12.500,-35,8,7,2.500);c.fill();c.beginPath();c.roundRect(21.500,-34,4,5.500,1.800);c.fill();ln(c,14.500,-33,16.500,-31,1,'#fff8')}],
+ ['Kalashatt',c=>{pth(c,'M7-42L22-42L15-60Z','#8f62cc');ci(c,15,-60,2.6,'#ffcb3d');ci(c,12,-46,1.3,'#fff');ci(c,17,-46,1.3,'#fff');ci(c,15,-51,1.3,'#fff')}],
+ ['Krona',c=>{pth(c,'M6-41L4-54L10-48L14.500-56L19-48L25-54L23-41Z','#ffcb3d');ci(c,14.500,-45,1.700,'#e84a4a');ci(c,9.500,-44.500,1.200,'#3f8fd0');ci(c,19.500,-44.500,1.200,'#3f8fd0')}]];
+const rosett=(c,f)=>{pth(c,'M10-41Q1-49 0-42Q0-34 10-39ZM10-41Q19-49 20-42Q20-34 10-39Z',f);ci(c,10,-40,2.300,f);ci(c,10,-40,2.300,'#0002')};
+function puppy(c,{ph=0,run=0,t=0,key=0,fint=heraFint()}={}){const s=Math.sin(ph*9)*run,a='#e3a766',b='#f1c288',d='#c98a4a';c.save();c.translate(0,-Math.abs(Math.cos(ph*9))*3*run);
+ for(const [x,q,f] of[[-9,-s,d],[8,s,d],[-12,s,a],[5,-s,a]]){c.save();c.translate(x,-12);c.rotate(q*.7);ln(c,0,0,0,9,6.500,f);c.restore()}
+ c.save();c.translate(-15,-20);c.rotate(Math.sin(t*.45)*.4-.5);ln(c,0,0,-8,-6,6,a);ci(c,-9,-7,4.500,b);c.restore();
+ for(const [x,y,r] of[[-12,-17,8],[-4,-20,8.500],[5,-19,8.500],[0,-14,8],[-8,-12,7]])ci(c,x,y,r,a);for(const [x,y,r] of[[-11,-21,4],[-3,-24,4.500],[5,-23,4]])ci(c,x,y,r,b);
+ ci(c,14,-29,10,a);for(const [x,y,r] of[[9,-37,5],[15,-39,5.500],[20,-35,4.500]])ci(c,x,y,r,b);ci(c,20,-26,6,b);
+ pth(c,'M8-35Q0-34 2-22Q6-17 11-22Q12-30 11-34Z',d);ci(c,25,-28,2.700,'#2a2140');ci(c,17.500,-31,2.300,'#2a2140');ci(c,18.200,-32,.9,'#fff');
+ pth(c,'M19-22Q22-20 24-22L23-16Q20-14 19-17Z','#ff7f8f');pth(c,'M6-22Q12-17 18-20L17-17Q11-14 5-19Z','#3f8fd0');if(fint!=null)FINT[fint][1](c);if(key)c.drawImage(SPR.key,18,-28,20,20);c.restore()}
+function collie(c,{ph=0,run=0,t=0}={}){const s=Math.sin(ph*7)*run,k='#2b2a36',w='#fbf8f2';c.save();c.translate(0,-Math.abs(Math.cos(ph*7))*2*run);
+ for(const [x,q,f] of[[-14,-s,'#1d1c26'],[11,s,'#d9d4cc'],[-18,s,k],[8,-s,w]]){c.save();c.translate(x,-18);c.rotate(q*.6);ln(c,0,0,0,14,6.500,f);ln(c,0,11,1,15,6.500,w);c.restore()}
+ c.save();c.translate(-22,-28);c.rotate(Math.sin(t*.12)*.15+.2);pth(c,'M4-4Q-14-6-20 8Q-10 12 4 6Z',k);pth(c,'M-12 2Q-18 3-20 8Q-14 11-8 10Z',w);c.restore();
+ pth(c,'M-26-26Q-24-37-6-36Q10-37 16-34L16-18Q4-13-16-15Q-27-17-26-26Z',k);pth(c,'M6-36Q16-42 21-36Q20-22 13-14Q7-14 6-20Q9-28 6-36Z',w);pth(c,'M-20-17Q-6-12 8-15Q-4-9-17-14Z',w);
+ pth(c,'M12-40Q12-52 24-52Q32-51 34-44L42-39Q42-34 34-34Q24-33 17-35Z',k);pth(c,'M25-52Q29-51 30-45L42-39Q42-34 34-34Q27-34 25-38Q28-44 25-52Z',w);pth(c,'M33-43L42-39Q42-34 34-34Q30-35 31-39Z','#c9c6c8');
+ pth(c,'M13-46L8-58Q18-58 21-51Z',k);pth(c,'M20-51L22-60Q28-57 27-51Z',k);ci(c,41.500,-39,2.600,'#15141c');ci(c,28.500,-45,2.200,'#5a3a1c');ci(c,29.100,-45.700,.8,'#fff');ln(c,25.500,-48.500,29,-49.500,1.600,'#c9c6c8');pth(c,'M9-24Q14-20 19-24L18-20Q13-16 8-21Z','#e84a4a');c.restore()}
+const fox=c=>{ln(c,-12,-12,-14,0,5,'#5a2f1a');ln(c,10,-12,12,0,5,'#5a2f1a');pth(c,'M-18-20Q-46-34-44-10Q-34-4-16-12Z','#e8732c');pth(c,'M-44-10Q-46-22-38-26Q-30-16-34-7Z','#fff');pth(c,'M-22-22Q0-32 20-22L16-8Q0-4-18-8Z','#e8732c');pth(c,'M12-22L14-44L22-36L30-38L34-24L46-18Q34-8 20-10Z','#e8732c');pth(c,'M46-18Q34-8 22-11Q30-18 46-18Z','#fff');ci(c,46,-18,3,'#21120c');ci(c,29,-26,2.4,'#21120c')};
+function gris(c,{ph=0,run=0}={}){const s=Math.sin(ph*8)*run;c.save();c.translate(0,-Math.abs(Math.cos(ph*8))*3*run);for(const [x,q] of[[-15,s],[-8,-s],[8,-s],[15,s]])ln(c,x,-12,x+q*7,0,7,'#d9708f');c.strokeStyle='#e87fa8';c.lineWidth=3.5;c.beginPath();c.arc(-27,-25,5,0,5);c.stroke();c.fillStyle='#ff9fbd';c.beginPath();c.ellipse(0,-22,25,17,0,0,7);c.fill();ci(c,20,-31,14,'#ffb0c8');pth(c,'M11-41L10-54L20-45ZM23-45L31-53L31-39Z','#e87fa8');c.fillStyle='#e87fa8';c.beginPath();c.ellipse(31,-28,6,7.5,0,0,7);c.fill();ci(c,30,-29,1.6,'#8f3f5a');ci(c,33.5,-29,1.6,'#8f3f5a');ci(c,22,-35,2.3,'#21120c');c.restore()}
+function hast2(c,{ph=0,run=0,col='#a8683a',man='#3a2620',air=0}={}){const s=j=>air?[-.9,-.7,.8,.6][j]:Math.sin(ph+[0,1,3.2,4.2][j])*.6*run;c.save();c.translate(0,air?0:-Math.abs(Math.sin(ph))*6*run);c.rotate(air?-.12:0);const leg=(x,j,d)=>{c.save();c.translate(x,-58);c.rotate(-s(j));ln(c,0,0,0,26,13,d);const q=air?.9:Math.max(0,Math.cos(ph+[0,1,3.2,4.2][j]))*.9*run;c.translate(0,26);c.rotate(q*(j<2?1:.6));ln(c,0,0,0,22,9,d);ln(c,0,16,0,22,10,'#fffaf0');ln(c,-1,28,3,28,9,'#3a2620');c.restore()},d='#8a5430';
+ leg(30,1,d);leg(-34,3,d);c.save();c.translate(-50,-84);c.rotate(.4+run*.5+Math.sin(ph)*.1);pth(c,'M4-6Q-18-2-18 24Q-16 46-8 52Q-8 26 6 8Z',man);c.restore();c.fillStyle=col;c.beginPath();c.ellipse(-2,-74,50,27,0,0,7);c.fill();pth(c,'M22-92Q40-118 50-134Q66-138 74-122L90-106Q90-94 78-96L64-104Q58-84 44-66Z',col);pth(c,'M50-134L52-148L62-136Z',col);pth(c,'M24-94Q34-124 52-140L58-134Q44-120 38-92Z',man);pth(c,'M66-130Q78-118 88-106L80-104Q70-114 62-126Z','#fffaf0');ci(c,68,-121,3.4,'#15141c');ci(c,86,-102,1.8,'#5b3a22');leg(38,0,col);leg(-28,2,col);pth(c,'M-22-102H14L18-70H-20Z','#8f2f3a');pth(c,'M-16-106Q-2-98 12-108L14-98H-18Z','#5b3a22');ln(c,56,-112,12,-104,2.5,'#5b3a22');c.restore()}
+const goose=`<ellipse cx="46" cy="97" rx="26" ry="4" fill="#0002"/><path d="M38 82v13h9M54 82v13h9" stroke="#f08a24" stroke-width="5" fill="none"/><path d="M4 54Q20 60 34 52Q52 46 62 56Q66 40 62 26Q60 8 76 8Q90 10 88 24Q82 40 80 60Q78 86 48 86Q14 86 4 54Z" fill="#f7f7fb"/><path d="M20 62Q40 52 58 66Q44 82 24 76Z" fill="#cfd3e2"/><path d="M86 14L100 20L87 26Z" fill="#f08a24"/><circle cx="78" cy="18" r="3.500" fill="#111"/><path d="M72 12L82 15" stroke="#111" stroke-width="3" stroke-linecap="round"/>`;
+/* SLUT FIGURER */
+const heraFint=()=>null; // här bestämmer klockspelet själv när Hera har något på sig
+/* Djuren i den ordning de kommer hem. bild() ritar en figur ur spelet som en bild med fötterna i (0,40). */
+const bild=(f,k,x,y,w,h)=>{const c=document.createElement('canvas'),q=3;c.width=w*k*q;c.height=h*k*q;const g=c.getContext('2d');g.scale(k*q,k*q);g.translate(-x,-y);f(g);return `<image href="${c.toDataURL()}" x="${x*k}" y="${40+y*k}" width="${w*k}" height="${h*k}"/>`};
+let PETS;const pets=()=>{PETS=[
+ ['Hera',bild(c=>puppy(c,{fint:FINT[S.fint]?S.fint:null}),1.7,-34,-64,68,67)],
+ ['Ikaros',bild(c=>collie(c),1.2,-48,-64,96,68)],
+ ['Gåsen',`<g transform="translate(-42 -43) scale(.85)">${goose}</g>`],
+ ['Räven',bild(fox,1.1,-48,-48,100,52)],
+ ['Grisen',bild(c=>gris(c),1.35,-36,-58,76,60)],
+ ['Hästen',bild(c=>hast2(c),.7,-76,-152,172,156)]];$('pets').innerHTML=''};
+const drawPets=(party)=>{const g=$('pets'),have=g.querySelectorAll('.pet').length;
+ if(have>S.home)g.innerHTML='';
+ for(let i=g.children.length;i<S.home;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.setAttribute('transform',`translate(${50+i*100} 480)`);e.innerHTML=`<g class="pet">${PETS[i][1]}</g>`;g.append(e)}
+ g.classList.toggle('party',!!party)};
+
+/* Nivåerna öppnas en i taget. Den som redan har stjärnor behåller det den klarat. */
+if(S.oppen==null)S.oppen=Math.min(5,Math.max(-1,...Object.keys(S.stars).map(k=>+k.slice(-1)))+1);
+if(S.level>S.oppen){S.level=S.oppen;S.home=0}
+
+/* Klockan */
+const CX=300,CY=250,pt=(a,r)=>[CX+r*Math.sin(a*Math.PI/180),CY-r*Math.cos(a*Math.PI/180)];
+let t=0,goal=0,pm=false,done=false,tries=0,ghost=false,drag=null,opts=[],roundEnd=false;
+const L=()=>LEVELS[S.level];
+const hand=(a,r,w,c,x='')=>{const[p,q]=pt(a,r),[u,v]=pt(a+180,22);return `<line x1="${u}" y1="${v}" x2="${p}" y2="${q}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`};
+const drawClock=()=>{let s=`<circle cx="${CX}" cy="${CY+6}" r="187" fill="#3a1a14" opacity=".3"/><circle cx="${CX}" cy="${CY}" r="187" fill="#6b3f22"/><circle cx="${CX}" cy="${CY}" r="181" fill="#8a5630"/><circle cx="${CX}" cy="${CY}" r="155" fill="#fffdf4"/>`;
+ for(let i=0;i<60;i++){const b=i%5===0,[a,c]=pt(i*6,b?140:145),[d,e]=pt(i*6,151);s+=`<line x1="${a}" y1="${c}" x2="${d}" y2="${e}" stroke="#3a1a14" stroke-width="${b?5:2}" stroke-linecap="round"/>`}
+ for(let i=1;i<=12;i++){const[x,y]=pt(i*30,117);s+=`<text x="${x}" y="${y+2}" font-size="34" fill="#3a1a14">${i}</text>`;
+  if(S.help&&S.level){const[p,q]=pt(i*30,168);s+=`<text x="${p}" y="${q+1}" font-size="18" fill="#fff">${i*5%60}</text>`}}
+ const hh=x=>x/2,mm=x=>x%60*6;
+ if(ghost)s+=hand(hh(goal),84,16,'#a5352a','opacity=".28"')+hand(mm(goal),134,11,'#1f5fa8','opacity=".28"');
+ s+=hand(mm(t),134,10,'#1f5fa8');
+ s+=hand(hh(t),80,16,'#a5352a')+`<circle cx="${CX}" cy="${CY}" r="13" fill="#3a1a14"/><circle cx="${CX}" cy="${CY}" r="5" fill="#ffc93c"/>`;
+ $('dial').innerHTML=s;$('dial').classList.toggle('still',S.mode==='read'||done)};
+const where=e=>{const r=new DOMPoint(e.clientX,e.clientY).matrixTransform($('scene').getScreenCTM().inverse()),x=r.x-CX,y=r.y-CY;return{a:mod(Math.atan2(x,-y)*180/Math.PI,360),r:Math.hypot(x,y)}};
+const seg=(p,a,len)=>{const d=(p.a-a)*Math.PI/180,x=p.r*Math.cos(d),y=p.r*Math.sin(d);return Math.hypot(x-Math.max(0,Math.min(len,x)),y)};
+const turn=p=>{if(drag==='h')t=mod(Math.round(p.a/30-t%60/60),12)*60+t%60;
+ else{const m=Math.round(p.a/30)%12*5;t=mod(t+mod(m-t%60+30,60)-30,720)}drawClock()};
+const dial=$('dial');
+dial.addEventListener('pointerdown',e=>{if(S.mode==='read'||done)return;const p=where(e);if(p.r<14)return;
+ const h=seg(p,t/2,80),m=seg(p,t%60*6,134);drag=!S.level||h<m||(h===m&&p.r<85)?'h':'m';dial.setPointerCapture(e.pointerId);e.preventDefault()});
+dial.addEventListener('pointermove',e=>{if(drag)turn(where(e))});
+for(const x of['pointerup','pointercancel'])dial.addEventListener(x,()=>drag=null);
+dial.addEventListener('keydown',e=>{const d={ArrowRight:S.level?5:60,ArrowLeft:S.level?-5:-60,ArrowUp:60,ArrowDown:-60}[e.key];if(!d||S.mode==='read'||done)return;e.preventDefault();t=mod(t+d,720);drawClock()});
+
+/* Ljud */
+let voice=null,ac=null;const synth=self.speechSynthesis;
+const findVoice=()=>{voice=synth?.getVoices().find(v=>/^sv/i.test(v.lang))||null;setMute()};
+const setMute=()=>{$('mute').setAttribute('aria-pressed',S.voice);$('mute').textContent=S.voice?'Rösten är på':'Rösten är av'};
+const say=(s,force)=>{if(!synth||(!S.voice&&!force))return;if(!voice)findVoice();if(!voice){if(force)note('Den här enheten har ingen svensk röst.');return}
+ synth.cancel();const u=new SpeechSynthesisUtterance(s);u.voice=voice;u.lang='sv-SE';u.rate=.85;synth.speak(u)};
+/* ================= LJUDEFFEKTER =================
+ Mjukt trä. Bara Web Audio, inga ljudfiler.
+ Tar samma toner (Hz) som tone() alltid fått och gör dem lägre, rundare och i D-dur som gårdens melodi.
+ Kopia av samma block i 04a_ljud.js: ändra på båda ställena. */
+const LJUD=(()=>{
+ const PENTA=[2,4,6,9,11],steg=i=>12*Math.floor(i/5)+PENTA[(i%5+5)%5]; /* D E F# A B */
+ const narmast=m=>{let b=15;for(let i=16;i<45;i++)if(Math.abs(steg(i)-m)<Math.abs(steg(b)-m))b=i;return b};
+ /* 90-1700 Hz trycks ihop till ungefär 165-740 Hz. Toner som går upp går fortfarande upp */
+ const noter=fs=>{let ff=0,fi=0;return fs.map((f,n)=>{let i=narmast(Math.max(54,67+(69+12*Math.log2(f/440)-72)*.6));
+  if(n){if(f>ff&&i<=fi)i=fi+1;if(f<ff&&i>=fi)i=fi-1;if(f==ff)i=fi}ff=f;fi=i;return 440*2**((steg(i)-69)/12)})};
+ /* [gånger grundtonen, styrka, längd i s] */
+ const DEL=[[1,1,.42],[2,.1,.16],[3.93,.02,.04]],V=.105,A=.015;let ut,utAc;
+ const buss=ac=>{if(utAc==ac)return ut;const i=ac.createGain(),f=ac.createBiquadFilter(),d=ac.createDelay(.5),e=ac.createGain();
+  f.type='lowpass';f.frequency.value=1100;f.Q.value=.5;d.delayTime.value=.16;e.gain.value=.14;
+  i.connect(f).connect(ac.destination);f.connect(d).connect(e).connect(ac.destination);utAc=ac;return ut=i};
+ const spela=(ac,fs)=>{const u=buss(ac),t0=ac.currentTime+.005;noter(fs).forEach((f,n)=>{const t=t0+n*.1,v=V*(n?.9:1);
+  for(const [x,s,l] of DEL){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*x;
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v*s,t+A);g.gain.exponentialRampToValueAtTime(.0001,t+A+l);
+   o.connect(g).connect(u);o.start(t);o.stop(t+A+l+.02)}})};
+ return{spela,noter}})();
+const tone=fs=>{try{ac??=new(self.AudioContext||self.webkitAudioContext)();ac.resume();LJUD.spela(ac,fs)}catch(e){}};
+
+/* Frågor */
+const note=(s,c='')=>{$('msg').textContent=s;$('msg').className=c};
+const mk=x=>S.level+':'+(S.level?x%60:x/60);
+const pick=no=>{const a=[];for(let h=0;h<12;h++)for(const m of L().m)if(h*60+m!==no)a.push(h*60+m);
+ const w=a.map(x=>1+2*(S.miss[mk(x)]||0));let r=Math.random()*w.reduce((p,q)=>p+q);return a.find((_,i)=>(r-=w[i])<0)??a[0]};
+const show=x=>L().dig?digi(x,pm):words(x);
+const askText=()=>S.mode==='read'?'Vad är klockan?':'Ställ klockan på '+(L().dig?digi(goal,pm).replace(':','.'):words(goal));
+const ask=(speak)=>{done=false;roundEnd=false;tries=0;ghost=false;pm=Math.random()<.5;
+ goal=pick(S.mode==='read'?goal:t-(S.level?0:t%60));
+ const rd=S.mode==='read';if(rd)t=goal;else if(!S.level)t-=t%60;
+ $('lead').textContent=rd?'Titta på klockan':'Ställ klockan på';$('goal').textContent=rd?'Vad är klockan?':show(goal);
+ $('goal').className=!rd&&L().dig?'dig':'';note('');
+ $('opts').hidden=!rd;$('go').hidden=rd;$('go').textContent='Klar!';
+ if(rd){const c=new Set([goal]),near=[goal+60,goal-60,...L().m.map(m=>goal-goal%60+m),goal+120].map(x=>mod(x,720)).sort(()=>Math.random()-.5);
+  for(const x of near)if(c.size<3)c.add(x);opts=[...c].sort(()=>Math.random()-.5);
+  $('opts').innerHTML=opts.map((x,i)=>`<button data-i="${i}">${show(x)}</button>`).join('')}
+ drawClock();drawPets();save();if(speak)say(askText())};
+const right=()=>{done=true;ghost=false;const k=mk(goal);if(!tries)S.miss[k]=Math.max(0,(S.miss[k]||0)-1);
+ const who=PETS[S.home][0];S.home++;roundEnd=S.home===PETS.length;
+ const said=L().dig?`${digi(goal,pm)} är ${words(goal)}.`:`Klockan är ${words(goal)}.`;
+ if(roundEnd){S.stars[S.mode+S.level]=1;S.fris=1;S.oppen=Math.max(S.oppen,Math.min(5,S.level+1));const hard=Object.entries(S.miss).filter(([a,b])=>b&&a.startsWith(S.level+':')).sort((a,b)=>b[1]-a[1])[0];
+  note('Alla djuren är hemma! '+(hard&&S.level&&PRE[hard[0].split(':')[1]]?`Klurigast just nu: ${PRE[hard[0].split(':')[1]]}.`:'Nivån är klar!'),'ok');say('Rätt! Alla djuren är hemma! Men oj, Hera behöver klippas.');tone([523,659,784,1047,1319])}
+ else{note(`Rätt! ${said} ${who} kom hem.`,'ok');say('Rätt! '+said.replace(':','.'));tone([523,659,784])}
+ $('go').hidden=false;$('go').textContent=roundEnd?'Frisera Hera':'Nästa';drawClock();drawPets(roundEnd);chips();save()};
+const wrong=x=>{tries++;if(tries===1){const k=mk(goal);S.miss[k]=Math.min(4,(S.miss[k]||0)+1)}
+ tone([294,247]);
+ if(S.mode==='read'){note(tries>1?'Prova den sista!':`Inte riktigt. Den korta röda visaren visar timmen${S.level?'':', och den långa pekar på tolv'}.`,'no');say('Prova igen')}
+ else{ghost=tries>1;note(ghost?'Följ de bleka visarna!':`Nästan! Nu visar klockan ${words(x)}.`,'no');say(ghost?'Titta på de bleka visarna':'Nästan! Nu visar klockan '+words(x))}
+ drawClock();save()};
+$('go').onclick=()=>{if(!done)return t===goal?right():wrong(t);
+ if(roundEnd)return friser();ask(true)};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||done||b.disabled)return;if(opts[b.dataset.i]===goal){b.className='ok';right()}else{b.className='no';b.disabled=true;wrong()}};
+$('say').onclick=()=>say(done?'Klockan är '+words(goal):askText(),true);
+$('help').onclick=()=>{S.help=!S.help;$('help').setAttribute('aria-pressed',S.help);drawClock();save()};
+$('mute').onclick=()=>{S.voice=!S.voice;if(!S.voice)synth?.cancel();setMute();save()};
+
+for(const a of document.querySelectorAll('.hem'))a.onclick=()=>synth?.cancel();
+
+/* Nivåer */
+const star='<svg viewBox="0 0 20 20" width="17" height="17" style="vertical-align:-2px;margin-left:5px" role="img" aria-label="klarad"><path d="M10 1l2.8 5.9 6.2.8-4.6 4.4 1.2 6.4L10 15.4l-5.6 3.1 1.2-6.4L1 7.700l6.200-.8z" fill="#a5352a"/></svg>';
+const las='<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.500"/><rect x="3" y="9" width="14" height="10" rx="2.500" fill="currentColor"/></svg>';
+const chips=()=>{$('levels').innerHTML=LEVELS.map((l,i)=>i>S.oppen?`<button data-l="${i}" class="last" aria-disabled="true" aria-label="${l.n}, låst">${las}${l.n}</button>`:`<button data-l="${i}" aria-pressed="${i===S.level}">${l.n}${S.stars[S.mode+i]?star:''}</button>`).join('');
+ for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);$('help').hidden=!S.level;$('help').setAttribute('aria-pressed',S.help);
+ const c=$('levels').children[S.level],r=$('levels');r.scrollLeft=c.offsetLeft-r.offsetLeft-40};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.fris)return friser();if(+b.dataset.l>S.oppen){const x='Klara '+LEVELS[S.oppen].n+' först, så öppnas nästa nivå.';note(x);return say(x)}S.level=+b.dataset.l;S.home=0;chips();ask(true)};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.fris)return friser();S.mode=b.dataset.m;S.home=0;chips();ask(true)};
+/* ================= FRISERA HERA: kommer efter varje klarad nivå =================
+   Fem steg: borsta, klippa, tvätta, skölja och välja något fint. Allt räknas i Heras mått (fötterna i 0,0). */
+const SKRAP=['löv','halmstrån','blommor','kardborrar','fjädrar','stjärnor'];
+const STEG=[['Hera har SKRAP i pälsen!','Borsta bort allt.'],['Oj, vad långt håret har blivit!','Klipp bort det långa håret.'],['Dags för ett bad!','Gnugga Hera med svampen.'],['Skölj bort allt skum!','Dra duschen över Hera.'],['Så fin hon blev!','Vad ska Hera ha på sig?']];
+let F=null;
+const friser=()=>{const lv=S.level,box=$('fris'),cv=$('fcv'),c=cv.getContext('2d'),lugn=matchMedia('(prefers-reduced-motion:reduce)').matches;synth?.cancel();box.hidden=false;$('app').inert=true;
+ let sd=lv*97+13;const R=(a=0,b=1)=>a+(sd=sd*16807%2147483647)/2147483647*(b-a),FA=['#e3a766','#f1c288','#d9994f'];
+ const lock=[],h=(x,y,a,l,w)=>lock.push({x,y,a,l:l*R(.85,1.15),w,f:FA[R(0,3)|0],p:R(0,6)});
+ for(const x of[-13,-9,5,9])h(x,-8,R(-.15,.15),7,2.6);
+ for(let y=-9;y>=-27;y-=4.500)for(let x=-19;x<=11;x+=4.200)if([[-12,-17,8],[-4,-20,8.500],[5,-19,8.500],[0,-14,8],[-8,-12,7]].some(([X,Y,r])=>Math.hypot(x-X,y-Y)<r-.5))h(x+R(-1,1),y,-(x+3)*.022+R(-.12,.12),R(10,13),2.700);
+ for(let i=0;i<8;i++)h(-22-R(0,3),-26-R(0,3),i*.8,7,2.200);
+ for(const x of[3,5.500,8,10.500])h(x,-29,R(-.1,.2),14,2.600);
+ for(const x of[16,19,22])h(x,-21,R(-.25,.1),7,1.900);
+ for(let i=0;i<9;i++){const a=-1.900+i*.42;h(13+Math.sin(a)*8,-35-Math.cos(a)*7,Math.PI+a*.9,8,2.500)}
+ for(const x of[9,12,15,18,21,23.500])h(x,-40+Math.abs(x-15)*.35,(15-x)*.03,R(12,15),2.700);
+ // punkter där det kan sitta skräp och skum
+ const pkt=[[-24,-27],[-19,-22],[-18,-14],[-13,-24],[-12,-17],[-11,-9],[-6,-27],[-6,-20],[-5,-12],[1,-26],[1,-18],[2,-10],[8,-24],[8,-16],[9,-8],[12,-20],[7,-30],[5,-25],[10,-38],[13,-33],[16,-40],[16,-27],[21,-36],[22,-26],[-12,-4],[7,-4]].map(([x,y])=>({x,y,r:R(3.6,5),p:R(0,6),v:0}));
+ const skr=[...pkt].sort(()=>R()-.5).slice(0,12).map(q=>({x:q.x+R(-1,1),y:q.y+R(-1,1),a:R(0,6)}));
+ F={steg:0,lock,pkt,skr,fall:[],drop:[],hj:[],P:null,V:null,sist:0,vila:0,byt:0,skak:0,val:S.fint??0,k:1,ox:0,oy:0};const my=F;let T=0,last=0,W=0,H=0;
+ const kvar=()=>F.steg==0?skr.filter(q=>!q.b):F.steg==1?lock.filter(q=>!q.b):F.steg==2?pkt.filter(q=>q.v<1):F.steg==3?pkt.filter(q=>q.v>0):[];
+ const mitt=q=>F.steg==1?[q.x-Math.sin(q.a)*q.l*.45,q.y+Math.cos(q.a)*q.l*.45]:[q.x,q.y],tot=()=>[skr.length,lock.length,pkt.length,pkt.length,1][F.steg];
+ const text=()=>{const[a,b]=STEG[F.steg];$('frub').textContent=a.replace('SKRAP',SKRAP[lv]);$('frad').textContent=b;$('fval').hidden=F.steg<4;$('fbar').hidden=F.steg>3;say(a.replace('SKRAP',SKRAP[lv])+' '+b)};
+ const bar=()=>{$('fbar').firstElementChild.style.width=100*(1-kvar().length/tot())+'%'};
+ const kasta=(q,x,y)=>{q.b=1;F.fall.push({q,s:F.steg,x,y,vx:(Math.random()-.5)*24,vy:-12-Math.random()*14,r:0,vr:(Math.random()-.5)*6,t:0})};
+ const ta=(q)=>{if(F.steg<2)kasta(q,q.x,q.y);else q.v=F.steg==2?1:0};
+ const nasta=()=>{F.byt=1.300;tone([523,659,784]);for(let i=0;i<7;i++)F.hj.push({x:-16+i*6,y:-34-Math.random()*8,t:-i*.07})};
+ const jobb=(x,y)=>{if(F.steg>3||F.byt)return;F.vila=0;const rad=[6,5.500,6.500,7][F.steg];let n=0;for(const q of kvar()){const[u,v]=mitt(q);if(Math.hypot(u-x,v-y)<rad){ta(q);n++}}
+  if(F.steg==3&&T-F.sist>.05)F.drop.push(...[0,1].map(()=>({x:x+(Math.random()-.5)*8,y:y-2,v:0,t:0})));
+  if(n&&T-F.sist>.09){F.sist=T;tone([[330,392],[880],[494+Math.random()*120],[700+Math.random()*200]][F.steg])}else if(F.steg==3&&T-F.sist>.05)F.sist=T;
+  bar();const k=kvar();if(k.length<=tot()*.07){k.forEach(ta);bar();nasta()}};
+ const till=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-F.ox)/F.k,(e.clientY-r.top-F.oy)/F.k]};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);F.P=till(e);F.V=F.P;jobb(...F.P);e.preventDefault()};
+ cv.onpointermove=e=>{if(!F.V)return;const q=till(e),a=F.V,n=Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/3)||1;for(let i=1;i<=n;i++)jobb(a[0]+(q[0]-a[0])*i/n,a[1]+(q[1]-a[1])*i/n);F.P=F.V=q};
+ cv.onpointerup=cv.onpointercancel=()=>{F.V=null};
+ const hangtest=(q,sway)=>{c.save();c.translate(q.x,q.y);c.rotate(q.a+sway);const w=q.w,l=q.l;c.beginPath();c.moveTo(-w,-1);c.bezierCurveTo(-w*1.5,l*.45,-w*.2,l*.6,-w*.7,l);c.bezierCurveTo(w*1.1,l*.85,w*1.5,l*.4,w,-1);c.closePath();c.fillStyle=q.f;c.fill();c.strokeStyle='#b0733a';c.lineWidth=.35;c.stroke();c.beginPath();c.moveTo(0,1);c.bezierCurveTo(-w*.4,l*.4,w*.4,l*.6,-w*.1,l*.85);c.strokeStyle='#fff5';c.lineWidth=.6;c.stroke();c.restore()};
+ const smul=(x,y,a)=>{c.save();c.translate(x,y);c.rotate(a);if(lv==0){pth(c,'M0-4Q4-1 0 4Q-4-1 0-4Z','#5a9e3a');ln(c,0,-3,0,5,.6,'#3d7328')}else if(lv==1){ln(c,-5,0,5,1,1.100,'#f2cf4a');ln(c,-3,2,4,-2,.9,'#d9ae2c')}else if(lv==2){for(let i=0;i<5;i++)ci(c,Math.cos(i*1.257)*2,Math.sin(i*1.257)*2,1.500,'#fff');ci(c,0,0,1.500,'#ffb02e')}else if(lv==3){for(let i=0;i<9;i++)ln(c,0,0,Math.cos(i*.698)*3.300,Math.sin(i*.698)*3.300,.6,'#6b4a2a');ci(c,0,0,2.200,'#8a6238')}else if(lv==4){pth(c,'M-5 0Q0-4 5 0Q0 3-5 0Z','#fff');ln(c,-6,0,4,0,.5,'#9aa3b5')}else pth(c,'M0-4L1.200-1.200L4-1L2 1L2.600 4L0 2.400L-2.600 4L-2 1L-4-1L-1.200-1.200Z','#ff8f3d');c.restore()};
+ const verktyg=(x,y)=>{c.save();c.translate(x,y);const w=F.V?Math.sin(T*26):0;if(F.steg==0){c.rotate(.5+w*.08);ln(c,0,3,0,20,4.500,'#8f62cc');c.fillStyle='#8f62cc';c.beginPath();c.roundRect(-6,-7,12,13,4);c.fill();for(let i=0;i<9;i++)ci(c,-3.500+i%3*3.500,-4+(i/3|0)*3.500,.8,'#fff')}
+  else if(F.steg==1){const a=.28+Math.abs(w)*.25;for(const d of[-1,1]){c.save();c.rotate(.6+d*a);ln(c,0,2,0,-9,2.200,d<0?'#c3cad8':'#dfe4ee');c.strokeStyle='#e84a4a';c.lineWidth=2.200;c.beginPath();c.arc(-d*1.500,8.500,3.600,0,7);c.stroke();ln(c,0,2,0,5,2.200,'#e84a4a');c.restore()}ci(c,0,1,1,'#5a6072')}
+  else if(F.steg==2){c.rotate(w*.12);c.fillStyle='#ffd84a';c.beginPath();c.roundRect(-8,-5.500,16,11,3.500);c.fill();for(const[a,b,r]of[[-4,-2,1.300],[1,1.500,1.500],[4.500,-2.500,1],[-3,3,.9]])ci(c,a,b,r,'#e0ae1e')}
+  else{ln(c,3,-9,14,-24,2.600,'#c3cad8');pth(c,'M-7-3Q-6-11 1-11Q8-11 9-3Z','#3f8fd0');ln(c,-7,-3,9,-3,1.600,'#dfe4ee')}c.restore()};
+ const rit=t=>{if(F!=my)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;T+=dt;const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(W!=r.width||H!=r.height){W=r.width;H=r.height;cv.width=W*d;cv.height=H*d}
+  const topp=$('ftop').getBoundingClientRect().bottom+6,bott=($('fval').hidden?$('fbar'):$('fval')).getBoundingClientRect().top-10;F.k=Math.min(W/88,(bott-topp)/72);F.ox=W/2+F.k;F.oy=bott-F.k*8-Math.max(0,bott-topp-F.k*72)*.3;const k=F.k;
+  c.setTransform(d,0,0,d,0,0);c.fillStyle='#bfe6ee';c.fillRect(0,0,W,H);c.strokeStyle='#ffffff80';c.lineWidth=2;for(let x=W/2%64;x<W;x+=64){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=20;y<F.oy;y+=64){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.fillStyle='#e8c79a';c.fillRect(0,F.oy+k*2,W,H);c.fillStyle='#0000000f';c.fillRect(0,F.oy+k*2,W,6);
+  c.translate(F.ox,F.oy);c.scale(k,k);c.fillStyle='#ff9db0';c.beginPath();c.ellipse(-1,1.500,38,4.500,0,0,7);c.fill();c.fillStyle='#ffc2cd';c.beginPath();c.ellipse(-1,1,33,3.200,0,0,7);c.fill();
+  c.save();if(F.skak>0){F.skak-=dt;if(!lugn){c.translate(Math.sin(T*55)*1.200,0);c.rotate(Math.sin(T*48)*.02)}if(Math.random()<.7)F.drop.push({x:(Math.random()-.5)*44,y:-20-Math.random()*18,v:-14,u:(Math.random()-.5)*60,t:0})}
+  puppy(c,{t:lugn?0:T*22,fint:F.steg==4?F.val:null});
+  const sw=q=>lugn?0:Math.sin(T*2+q.p)*.05;for(const q of lock)if(!q.b)hangtest(q,sw(q));if(F.steg==0)for(const q of skr)if(!q.b)smul(q.x,q.y,q.a);
+  for(const q of pkt)if(q.v>0){ci(c,q.x,q.y,q.r,'#d9eef8');ci(c,q.x-.5,q.y-.6,q.r*.9,'#fff');ci(c,q.x+q.r*.6,q.y+q.r*.4,q.r*.55,'#f3fbff')}c.restore();
+  F.fall=F.fall.filter(o=>{o.t+=dt;o.vy+=90*dt;o.x+=o.vx*dt;o.y=Math.min(0,o.y+o.vy*dt);if(o.y<0)o.r+=o.vr*dt;c.save();c.globalAlpha=Math.max(0,Math.min(1,2.600-o.t));c.translate(o.x,o.y);c.rotate(o.r);if(o.s)hangtest({...o.q,x:0,y:0,l:o.q.l*.8},0);else smul(0,0,o.q.a);c.restore();return o.t<2.600});
+  F.drop=F.drop.filter(o=>{o.t+=dt;o.v+=120*dt;o.y+=o.v*dt;o.x+=(o.u||0)*dt;ci(c,o.x,o.y,.9,'#4db6dd');return o.y<2&&o.t<1.500});
+  F.hj=F.hj.filter(o=>{o.t+=dt;if(o.t>0){c.save();c.globalAlpha=Math.max(0,1-o.t/1.300);c.translate(o.x,o.y-o.t*14);c.scale(.5,.5);pth(c,'M0 5Q-9-2-5-6Q-1-8 0-3Q1-8 5-6Q9-2 0 5Z','#ff5f7a');c.restore()}return o.t<1.300});
+  if(F.byt>0){F.byt-=dt;if(F.byt<=0){F.byt=0;F.P=null;F.steg++;if(F.steg==4){F.skak=1.200;tone([600,500,600,500,700])}text();bar();if(F.steg==4)val()}}
+  else if(F.steg<4){F.vila+=dt;if(F.vila>3){const q=kvar()[0];if(q){const[x,y]=mitt(q);c.strokeStyle='#1f5fa8';c.lineWidth=.9;c.beginPath();c.arc(x,y,6+Math.sin(T*5),0,7);c.stroke()}}
+   const p=F.P||[30,-8+Math.sin(T*3)*1.500];verktyg(...p)}
+  requestAnimationFrame(rit)};
+ const antal=Math.min(FINT.length,3+lv);if(F.val>=antal)F.val=0;
+ const val=()=>{const b=$('fsak');b.innerHTML='';for(let i=0;i<antal;i++){const e=document.createElement('button'),q=document.createElement('canvas');q.width=q.height=132;const g=q.getContext('2d');g.scale(3,3);g.translate(8.500,59);puppy(g,{fint:i});e.append(q);e.setAttribute('aria-label',FINT[i][0]);e.setAttribute('aria-pressed',i==F.val);if(lv&&i==2+lv&&S.fint!=i){const n=document.createElement('b');n.textContent='Ny!';e.append(n)}
+   e.onclick=()=>{F.val=i;tone([660]);[...b.children].forEach((x,j)=>x.setAttribute('aria-pressed',j==i))};b.append(e)}};
+ $('fklar').onclick=()=>{if(F!=my)return;S.fint=F.val;S.vunna=Math.max(S.vunna||0,antal);F=null;box.hidden=true;$('app').inert=false;synth?.cancel();S.fris=0;S.home=0;const sista=S.level>=LEVELS.length-1;if(!sista)S.level++;chips();pets();ask(!sista);if(sista){note('Du kan hela klockan! Välj vilken nivå du vill öva på.','ok');say('Du kan hela klockan!')}};
+ $('fsay').onclick=()=>{const[a,b]=STEG[F.steg];say(a.replace('SKRAP',SKRAP[lv])+' '+b,true)};
+ text();bar();requestAnimationFrame(rit)};
+
+pets();if(S.home>=PETS.length&&!S.fris)S.home=0;
+synth?.addEventListener?.('voiceschanged',findVoice);findVoice();chips();if(S.fris){S.home=0;ask(false);friser()}else ask(false);
+}
+</script>
+</body>
+</html>
