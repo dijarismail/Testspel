@@ -77,7 +77,7 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 @keyframes pop{from{transform:scale(0)}}
 @keyframes av{30%{transform:translateY(-14px) rotate(-12deg);opacity:1}to{transform:translateY(110px) rotate(-70deg);opacity:0}}
 #sax{visibility:hidden}#sax.kor{visibility:visible;animation:sax 1.5s linear both}#sax.kor .b1{animation:b1 .16s linear infinite alternate}#sax.kor .b2{animation:b2 .16s linear infinite alternate}
-@keyframes sax{from{transform:translateX(-90px)}to{transform:translateX(720px)}}@keyframes b1{from{transform:rotate(-22deg)}to{transform:rotate(0)}}@keyframes b2{from{transform:rotate(22deg)}to{transform:rotate(0)}}
+@keyframes sax{from,to{transform:translateX(720px) scaleX(-1)}35%,55%{transform:translateX(var(--x)) scaleX(-1)}}@keyframes b1{from{transform:rotate(-22deg)}to{transform:rotate(0)}}@keyframes b2{from{transform:rotate(22deg)}to{transform:rotate(0)}}
 @keyframes up{from{transform:translateY(90px)}}
 @keyframes hop{to{transform:translateY(-16px)}}
 #dial text{font-family:"Baloo 2","Arial Rounded MT Bold",sans-serif;font-weight:800;text-anchor:middle;dominant-baseline:central}
@@ -144,6 +144,24 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 <div id="fval" hidden><div id="fsak" role="group" aria-label="Välj något fint"></div><button id="fklar">Klar! Till klockan</button></div>
 </section>
 <script>
+/* ================= TRYCK =================
+ Webbläsarens egna klick uteblir när ett annat finger redan ligger på skärmen (pilen hålls nere) eller när fingret glider lite.
+ Därför görs klicket här, direkt när fingret lyfts från samma knapp. Gäller alla knappar i hela spelet, även nya.
+ Mus och tangentbord går som vanligt. Samma block finns i spelet, 01b_tryck.js: ändra på båda ställena. */
+{const ner=new Map(),MARG=32;let nyss=[];
+ const knapp=t=>{for(let e=t;e&&e!=document;e=e.parentNode)if(e.onclick||e.tagName=='BUTTON')return e;return null};
+ const lika=(a,b)=>a.tagName==b.tagName&&a.id==b.id&&JSON.stringify(a.dataset)==JSON.stringify(b.dataset)&&(!!a.id||Object.keys(a.dataset).length>0);
+ const ute=(r,x,y)=>x<r.left-MARG||x>r.right+MARG||y<r.top-MARG||y>r.bottom+MARG;
+ addEventListener('pointerdown',e=>{if(e.pointerType=='mouse')return;const b=knapp(e.target);if(b)ner.set(e.pointerId,{b,t:e.target,r:b.getBoundingClientRect(),x:e.clientX,y:e.clientY});else ner.delete(e.pointerId)},{capture:true,passive:true});
+ addEventListener('pointercancel',e=>ner.delete(e.pointerId),{capture:true,passive:true});
+ addEventListener('pointerup',e=>{const n=ner.get(e.pointerId);ner.delete(e.pointerId);if(!n)return;const x=e.clientX,y=e.clientY;let {b,t}=n;
+  if(ute(n.r,x,y))return;
+  /* knappen kan ha ritats om under tiden, då gäller den nya likadana */
+  if(!b.isConnected){t=document.elementFromPoint(n.x,n.y);const ny=t&&knapp(t);if(!ny||!lika(b,ny))return;b=ny}else if(!t.isConnected)t=b;
+  if(b.disabled)return;nyss=nyss.filter(q=>e.timeStamp-q.t<800);nyss.push({x,y,t:e.timeStamp},{x:n.x,y:n.y,t:e.timeStamp});
+  t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:x,clientY:y}))},{capture:true});
+ /* webbläsarens eget klick efter samma tryck räknas inte en gång till */
+ addEventListener('click',e=>{if(!e.isTrusted||!e.detail||e.target.closest?.('input'))return;if(nyss.some(q=>e.timeStamp-q.t<800&&Math.hypot(q.x-e.clientX,q.y-e.clientY)<40)){e.stopImmediatePropagation();e.preventDefault()}},{capture:true})}
 {
 /* iPaden bryr sig inte alltid om CSS-reglerna, så drag och nyp stoppas även här */
 const platta=matchMedia('(min-width:640px) and (min-height:600px)');
@@ -235,9 +253,10 @@ const drawPets=(party)=>{const g=$('pets');if(g.childElementCount>S.home)g.inner
  for(let i=g.childElementCount;i<S.home;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.setAttribute('transform',`translate(${50+i*100} 480)`);e.innerHTML=`<g class="pet">${PETS[i][1]}</g>`;g.append(e)}
  [...g.children].forEach((e,i)=>{const p=e.firstElementChild,h=p.querySelector('.frisyr:not(.av)');if(i<S.har&&!h)p.insertAdjacentHTML('beforeend',`<g class="frisyr">${HAR[i]}</g>`);else if(i>=S.har&&h)h.remove()});
  g.classList.toggle('party',!!party)};
-/* Fel svar när djuren fått frisyrer: saxen åker förbi och klipper av allihop */
-const klippAv=()=>{const h=[...$('pets').querySelectorAll('.frisyr')];h.forEach((e,i)=>{e.classList.add('av');e.style.animationDelay=.2+i*.19+'s'});S.har=0;const x=$('sax');x.classList.remove('kor');void x.getBoundingClientRect();x.classList.add('kor');
- h.forEach((_,i)=>setTimeout(()=>tone([880]),200+i*190));setTimeout(()=>{h.forEach(e=>e.remove());x.classList.remove('kor')},2100)};
+/* Fel svar när djuren fått frisyrer: saxen kommer in från höger och klipper av den senaste, de andra är kvar */
+let saxT;const klippAv=()=>{const h=[...$('pets').querySelectorAll('.frisyr:not(.av)')].pop(),x=$('sax'),i=--S.har;x.classList.remove('kor');void x.getBoundingClientRect();x.style.setProperty('--x',95+i*100+'px');x.classList.add('kor');
+ if(h){h.classList.add('av');h.style.animationDelay='.55s';setTimeout(()=>h.remove(),1400)}
+ setTimeout(()=>tone([880]),500);setTimeout(()=>tone([880]),640);clearTimeout(saxT);saxT=setTimeout(()=>x.classList.remove('kor'),1500);return PETS[i][0]};
 
 /* Nivåerna öppnas en i taget. Den som redan har stjärnor behåller det den klarat. */
 if(S.oppen==null)S.oppen=Math.min(LEVELS.length-1,Math.max(-1,...Object.keys(S.stars).map(k=>+k.slice(-1)))+1);
@@ -340,7 +359,7 @@ const wrong=x=>{tries++;if(tries===1){const k=mk(goal);S.miss[k]=Math.min(4,(S.m
  tone([294,247]);
  if(S.mode==='read'){note(tries>1?'Prova den sista!':`Inte riktigt. Den korta röda visaren visar timmen${S.level?'':', och den långa pekar på tolv'}.`,'no');say('Prova igen')}
  else{ghost=tries>1;note(ghost?'Följ de bleka visarna!':`Nästan! Nu visar klockan ${words(x)}.`,'no');say(ghost?'Titta på de bleka visarna':'Nästan! Nu visar klockan '+words(x))}
- if(S.har){klippAv();const m='Oj, saxen klippte av frisyrerna! ';note(m+$('msg').textContent,'no');say(m+'Prova igen.')}
+ if(S.har){const m=`Oj, saxen klippte ${klippAv()}! `;note(m+$('msg').textContent,'no');say(m+'Prova igen.')}
  drawClock();save()};
 $('go').onclick=()=>{slapp();if(!done)return t===goal?right():wrong(t);
  if(roundEnd)return friser();ask(true)};
